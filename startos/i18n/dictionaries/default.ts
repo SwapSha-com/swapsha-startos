@@ -246,6 +246,14 @@ const dict = {
   'New swaps on mainnet are turned down. Swaps already made carry on.': 219,
   'While mainnet swaps are allowed, the largest swap can be at most ${max} SHA-256 sats (D57).': 220,
   'The backend is running. Mainnet chain swaps are open, up to ${max} SHA-256 sats each.': 221,
+
+  // D57: Deposit Addresses
+  'Deposit Addresses': 222,
+  "A new receive address in each of SwapSha's two wallets, for adding liquidity.": 223,
+  'Send only coins that exist on their own chain alone (D26). At its next start SwapSha checks every coin in both wallets and refuses to start while one also exists on the other chain.': 224,
+  'New addresses each time. Restart SwapSha after the coins confirm, so the D26 check runs before any swap; Allow Mainnet Swaps restarts it too. Swaps Overview shows the balances.': 225,
+  'BTC wallet (BLAKE2b chain)': 226,
+  'SHA-256 wallet': 227,
 } as const
 
 /**
