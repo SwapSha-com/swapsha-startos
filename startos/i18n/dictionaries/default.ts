@@ -15,7 +15,7 @@ const dict = {
 
   // main.ts
   Backend: 8,
-  'The backend is running. New swaps stay turned down on mainnet until Phase 5.': 9,
+  'The backend is running. New swaps on mainnet stay turned down until Allow Mainnet Swaps is on.': 9,
   'Waiting for the backend: chain checks, wallets and sidecar': 10,
   Nodes: 11,
   'Waiting for Bitcoin Knots and the Companion: both installed and running, with ZeroMQ on and their tasks done': 12,
@@ -43,8 +43,8 @@ const dict = {
 
   // A3b: the API interface
   API: 32,
-  'REST and WebSocket API for the web app and Crossbill. New swaps on mainnet are turned down until Phase 5.': 33,
-  'The API interface is answering. New swaps on mainnet are turned down until Phase 5.': 34,
+  'REST and WebSocket API for the web app and Crossbill.': 33,
+  'The API interface is answering.': 34,
   'The API interface is not answering': 35,
 
   // A3c: the operator's terms and pause
@@ -74,9 +74,9 @@ const dict = {
   'Swaps paused': 59,
   'New swaps are turned down. Swaps already made carry on.': 60,
   'Resume Swaps': 61,
-  'Let new swaps in again. SwapSha restarts. On mainnet they stay off until Phase 5.': 62,
+  'Let new swaps in again. SwapSha restarts. On mainnet they also need Allow Mainnet Swaps.': 62,
   'Swaps resumed': 63,
-  'New swaps are let in again, except on mainnet before Phase 5.': 64,
+  'New swaps are let in again. On mainnet only while mainnet swaps are allowed.': 64,
   'Paused: new swaps are turned down, swaps already made carry on': 65,
   'The backend does not list the BTC to SHA-256 pair: see the log': 66,
   'Rate ${rate} SHA-256 per BTC, fee ${fee}% each way, swaps from ${min} to ${max} SHA-256 sats': 67,
@@ -106,7 +106,7 @@ const dict = {
   'Submarine swap': 89,
   'Reverse swap': 90,
   '${from} to ${to}': 91,
-  'mainnet stays off until Phase 5 (D37)': 92,
+  'mainnet swaps are not allowed (Allow Mainnet Swaps, D57)': 92,
   'paused by the operator': 93,
   '**New swaps are turned down:** ${reasons}.': 94,
   '**New swaps are open.**': 95,
@@ -164,7 +164,7 @@ const dict = {
   'Leave Test Mode': 145,
   'Go back to mainnet (stage 1). The test data and database stay on the server for the next test.': 146,
   'Test mode off': 147,
-  'SwapSha restarts on mainnet, where new swaps stay turned down until Phase 5.': 148,
+  'SwapSha restarts on mainnet, where new swaps are turned down unless mainnet swaps are allowed.': 148,
   'TEST MODE: the API interface is answering.': 149,
 
   // A4b: rescue file and actions (D44)
@@ -231,6 +231,21 @@ const dict = {
   'SwapSha restarts and recovers before it opens swaps. On the pruned SHA-256 node this fetches blocks back from peers and can take a while.': 206,
   'Wallet recovery requested': 207,
   'SwapSha restarts and recovers both node wallets from the BLAKE2b fork block. Its log shows what each recovery found; Swaps Overview shows the balances.': 208,
+
+  // D57: Allow and Stop Mainnet Swaps
+  'Allow Mainnet Swaps': 209,
+  'Let new chain swaps in on mainnet, with real coins, at most ${max} SHA-256 sats each (D57). Lightning swap types stay off. SwapSha restarts.': 210,
+  'Real coins. SwapSha is test software and has not been audited. Swap only amounts you can afford to lose.': 211,
+  'Leave test mode first.': 212,
+  'Set the largest swap to at most ${max} SHA-256 sats first, with Set Limits (D57).': 213,
+  'Mainnet swaps allowed': 214,
+  'SwapSha restarts with new chain swaps open on mainnet, up to ${max} SHA-256 sats each. Stop Mainnet Swaps turns them off again.': 215,
+  'Stop Mainnet Swaps': 216,
+  'Turn down new swaps on mainnet again. Swaps already made carry on to their claim or refund. SwapSha restarts.': 217,
+  'Mainnet swaps stopped': 218,
+  'New swaps on mainnet are turned down. Swaps already made carry on.': 219,
+  'While mainnet swaps are allowed, the largest swap can be at most ${max} SHA-256 sats (D57).': 220,
+  'The backend is running. Mainnet chain swaps are open, up to ${max} SHA-256 sats each.': 221,
 } as const
 
 /**

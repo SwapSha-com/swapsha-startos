@@ -3,7 +3,7 @@ import { apiProxyConf } from './apiProxy'
 import { boltzConf, boltzConfTest } from './fileModels/boltz.conf'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
-import { directionFee, operatorTerms, sats } from './operator'
+import { directionFee, mainnetSwapsOpen, operatorTerms, sats } from './operator'
 import { gatherOverview, overviewAlerts } from './overview'
 import { updateRescueFile } from './rescue'
 import { sdk } from './sdk'
@@ -300,14 +300,16 @@ export const main = sdk.setupMain(async ({ effects }) => {
     }
   }
 
-  // Stage 1 of Phase 3 (Blueprint D37): Mike's mainnet nodes. The backend
-  // runs its startup checks against them and turns down every new swap until
-  // Phase 5 (patch 0045). Rate, fees, limits and the pause come from the
-  // Swaps actions (A3c; D19, D43); timeouts are the testnet4 values as
-  // placeholders. Pace bounds wait for measured mainnet data (D30), so the
-  // nominal block time applies. Lightning swap types only with Lightning
-  // Fork (D42).
+  // Mike's mainnet nodes. The backend runs its startup checks against them
+  // and turns down every new swap (patch 0045) unless the operator allowed
+  // mainnet swaps (D57: Allow Mainnet Swaps, the largest swap at most
+  // mainnetMaxSwapAmount), which sets SWAPSHA_ALLOW_MAINNET. Rate, fees,
+  // limits and the pause come from the Swaps actions (A3c; D19, D43). Pace
+  // bounds are the measured mainnet values (D30, Dec 8); the chain timeout is
+  // 120 minutes, as on testnet4. Lightning swap types only with Lightning Fork
+  // (D42), and not while mainnet swaps are open: D57 starts with chain swaps.
   const terms = operatorTerms(store?.operator)
+  const mainnetOpen = mainnetSwapsOpen(store)
   const fee = directionFee(terms)
   const chain = (
     rpc: string,
@@ -354,7 +356,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
         fee,
         maxSwapAmount: terms.maxSwapAmount,
         minSwapAmount: terms.minSwapAmount,
-        swapTypes: lightning ? ['chain', 'submarine', 'reverse'] : ['chain'],
+        swapTypes:
+          lightning && !mainnetOpen
+            ? ['chain', 'submarine', 'reverse']
+            : ['chain'],
         chainSwap: {
           minSwapAmount: terms.minSwapAmount,
           maxSwapAmount: terms.maxSwapAmount,
@@ -376,6 +381,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
           {
             symbol: 'SHA256',
             network: 'bitcoinMainnet',
+            // D30 mainnet (Dec 8): 24-block windows since Sep 18, rounded out
+            pace: {
+              fastMinutesPerBlock: 4,
+              slowMinutesPerBlock: 20,
+              maxTipAgeMinutes: 120,
+            },
             preferredWallet: 'core',
             minWalletBalance: 0,
             maxSwapAmount: 10_000_000,
@@ -391,6 +402,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
           {
             symbol: 'BTC',
             network: 'bitcoinMainnet',
+            // D30 mainnet (Dec 8): 24-block windows since Sep 18, rounded out
+            pace: {
+              fastMinutesPerBlock: 3,
+              slowMinutesPerBlock: 20,
+              maxTipAgeMinutes: 120,
+            },
             blake2b: true,
             preferredWallet: 'core',
             minWalletBalance: 0,
@@ -474,8 +491,11 @@ export const main = sdk.setupMain(async ({ effects }) => {
             '--logpath',
             '/tmp/boltz.log',
           ]),
-          // Release sidecar (target/release/boltzr)
-          env: { NODE_ENV: 'production' },
+          // Release sidecar (target/release/boltzr); D57: mainnet swaps
+          env: {
+            NODE_ENV: 'production',
+            ...(mainnetOpen ? { SWAPSHA_ALLOW_MAINNET: '1' } : {}),
+          },
         },
         ready: {
           display: i18n('Backend'),
@@ -491,9 +511,14 @@ export const main = sdk.setupMain(async ({ effects }) => {
                       'TEST MODE: the backend is running against the testnet4 nodes at ${host}.',
                       { host: test.host },
                     )
-                  : i18n(
-                      'The backend is running. New swaps stay turned down on mainnet until Phase 5.',
-                    ),
+                  : mainnetOpen
+                    ? i18n(
+                        'The backend is running. Mainnet chain swaps are open, up to ${max} SHA-256 sats each.',
+                        { max: sats(terms.maxSwapAmount) },
+                      )
+                    : i18n(
+                        'The backend is running. New swaps on mainnet stay turned down until Allow Mainnet Swaps is on.',
+                      ),
                 errorMessage: i18n(
                   'Waiting for the backend: chain checks, wallets and sidecar',
                 ),
@@ -525,9 +550,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
             sdk.healthCheck.checkPortListening(effects, apiProxyPort, {
               successMessage: test
                 ? i18n('TEST MODE: the API interface is answering.')
-                : i18n(
-                    'The API interface is answering. New swaps on mainnet are turned down until Phase 5.',
-                  ),
+                : i18n('The API interface is answering.'),
               errorMessage: i18n('The API interface is not answering'),
             }),
         },

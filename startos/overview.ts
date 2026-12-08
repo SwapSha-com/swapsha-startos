@@ -1,7 +1,7 @@
 import { T } from '@start9labs/start-sdk'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
-import { operatorTerms, sats } from './operator'
+import { mainnetSwapsOpen, operatorTerms, sats } from './operator'
 import { sdk } from './sdk'
 import {
   apiPort,
@@ -141,7 +141,7 @@ export const gatherOverview = async (
   const test = store?.testMode
   const overview: Overview = {
     test: test?.host ?? null,
-    mainnetLock: !test,
+    mainnetLock: !test && !mainnetSwapsOpen(store),
     paused: terms.paused,
     lightning: !!store?.lightningFork?.macaroon,
     rate: terms.rate,
@@ -507,7 +507,9 @@ export const overviewMarkdown = (o: Overview): string => {
 
   const turnedDown: string[] = []
   if (o.mainnetLock)
-    turnedDown.push(i18n('mainnet stays off until Phase 5 (D37)'))
+    turnedDown.push(
+      i18n('mainnet swaps are not allowed (Allow Mainnet Swaps, D57)'),
+    )
   if (o.paused) turnedDown.push(i18n('paused by the operator'))
   parts.push(
     turnedDown.length

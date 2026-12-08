@@ -1,4 +1,4 @@
-import { operatorDefaults } from './utils'
+import { mainnetMaxSwapAmount, operatorDefaults } from './utils'
 
 export type OperatorTerms = typeof operatorDefaults
 
@@ -13,6 +13,19 @@ export const operatorTerms = (
   maxSwapAmount: stored?.maxSwapAmount ?? operatorDefaults.maxSwapAmount,
   paused: stored?.paused ?? operatorDefaults.paused,
 })
+
+// D57: mainnet swaps are open only when the operator allowed them, SwapSha is
+// not in test mode, and the largest swap is within the D57 cap. Otherwise
+// SWAPSHA_ALLOW_MAINNET stays unset and the backend turns new swaps down.
+export const mainnetSwapsOpen = (
+  store?: {
+    testMode?: unknown
+    operator?: (Partial<OperatorTerms> & { mainnetSwaps?: boolean }) | null
+  } | null,
+): boolean =>
+  !store?.testMode &&
+  store?.operator?.mainnetSwaps === true &&
+  operatorTerms(store?.operator).maxSwapAmount <= mainnetMaxSwapAmount
 
 // D43: each direction pays the fee plus half the spread, in percent,
 // rounded to four decimals

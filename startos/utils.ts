@@ -59,6 +59,11 @@ export const lfMacaroonFile = 'lightning-fork.macaroon'
 // them: the testnet4 values, placeholders to be set with the operator before
 // Phase 5. The rate is SHA-256 coins per BTC; the limits are in SHA-256 sats
 // for both directions, a BTC amount counting at the rate (patch 0051).
+// D57 (Dec 8): each swap on mainnet is capped at this many SHA-256 sats
+// until the independent review (blueprint section 8). Allow Mainnet Swaps
+// refuses a larger limit, and Set Limits refuses one while they are allowed.
+export const mainnetMaxSwapAmount = 200_000
+
 export const operatorDefaults = {
   rate: 1,
   feePercent: 0.5,

@@ -4,9 +4,9 @@ import { apiHostId, apiProxyPort } from './utils'
 
 // The API interface (blueprint 6.3, build step A3b): REST and WebSocket, the
 // API the web app and Crossbill call, over LAN and Tor. nginx serves it on
-// apiProxyPort; StartOS adds TLS in front. On mainnet every new swap is
-// turned down until Phase 5 (D37), so for now it answers quotes, pairs,
-// fees, node info and status only.
+// apiProxyPort; StartOS adds TLS in front. On mainnet new swaps are turned
+// down unless the operator allowed them (D57, Allow Mainnet Swaps); until
+// then it answers quotes, pairs, fees, node info and status only.
 export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const multi = sdk.MultiHost.of(effects, apiHostId)
   const origin = await multi.bindPort(apiProxyPort, {
@@ -17,9 +17,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const api = sdk.createInterface(effects, {
     name: i18n('API'),
     id: 'api',
-    description: i18n(
-      'REST and WebSocket API for the web app and Crossbill. New swaps on mainnet are turned down until Phase 5.',
-    ),
+    description: i18n('REST and WebSocket API for the web app and Crossbill.'),
     type: 'api',
     masked: false,
     schemeOverride: null,

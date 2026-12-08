@@ -2,6 +2,7 @@ import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { directionFee, operatorTerms, sats } from '../operator'
 import { sdk } from '../sdk'
+import { mainnetMaxSwapAmount } from '../utils'
 
 const { InputSpec, Value } = sdk
 
@@ -157,6 +158,14 @@ export const setLimits = sdk.Action.withInput(
     }
 
     const stored = await storeJson.read((s) => s.operator).once()
+    if (stored?.mainnetSwaps && input.maxSwapAmount > mainnetMaxSwapAmount) {
+      throw new Error(
+        i18n(
+          'While mainnet swaps are allowed, the largest swap can be at most ${max} SHA-256 sats (D57).',
+          { max: sats(mainnetMaxSwapAmount) },
+        ),
+      )
+    }
     await storeJson.merge(effects, {
       operator: {
         ...stored,
@@ -218,7 +227,7 @@ export const resumeSwaps = sdk.Action.withoutInput(
   async ({ effects }) => ({
     name: i18n('Resume Swaps'),
     description: i18n(
-      'Let new swaps in again. SwapSha restarts. On mainnet they stay off until Phase 5.',
+      'Let new swaps in again. SwapSha restarts. On mainnet they also need Allow Mainnet Swaps.',
     ),
     warning: null,
     allowedStatuses: 'any',
@@ -234,7 +243,96 @@ export const resumeSwaps = sdk.Action.withoutInput(
       version: '1',
       title: i18n('Swaps resumed'),
       message: i18n(
-        'New swaps are let in again, except on mainnet before Phase 5.',
+        'New swaps are let in again. On mainnet only while mainnet swaps are allowed.',
+      ),
+      result: null,
+    }
+  },
+)
+
+// D57 (Dec 8): live testing on mainnet with small amounts, on Mike's node.
+// Allow Mainnet Swaps sets SWAPSHA_ALLOW_MAINNET for the backend (main.ts),
+// for chain swaps only and while the largest swap is within the D57 cap;
+// Stop Mainnet Swaps turns new mainnet swaps down again.
+const setMainnetSwaps = async (
+  effects: Parameters<typeof storeJson.merge>[0],
+  mainnetSwaps: boolean,
+) => {
+  const stored = await storeJson.read((s) => s.operator).once()
+  await storeJson.merge(effects, { operator: { ...stored, mainnetSwaps } })
+}
+
+export const allowMainnetSwaps = sdk.Action.withoutInput(
+  'allow-mainnet-swaps',
+
+  async ({ effects }) => ({
+    name: i18n('Allow Mainnet Swaps'),
+    description: i18n(
+      'Let new chain swaps in on mainnet, with real coins, at most ${max} SHA-256 sats each (D57). Lightning swap types stay off. SwapSha restarts.',
+      { max: sats(mainnetMaxSwapAmount) },
+    ),
+    warning: i18n(
+      'Real coins. SwapSha is test software and has not been audited. Swap only amounts you can afford to lose.',
+    ),
+    allowedStatuses: 'any',
+    group: i18n('Swaps'),
+    visibility: (await storeJson
+      .read((s) => s.operator?.mainnetSwaps)
+      .const(effects))
+      ? 'hidden'
+      : 'enabled',
+  }),
+
+  async ({ effects }) => {
+    if (await storeJson.read((s) => s.testMode).once()) {
+      throw new Error(i18n('Leave test mode first.'))
+    }
+    if ((await currentTerms()).maxSwapAmount > mainnetMaxSwapAmount) {
+      throw new Error(
+        i18n(
+          'Set the largest swap to at most ${max} SHA-256 sats first, with Set Limits (D57).',
+          { max: sats(mainnetMaxSwapAmount) },
+        ),
+      )
+    }
+    await setMainnetSwaps(effects, true)
+    return {
+      version: '1',
+      title: i18n('Mainnet swaps allowed'),
+      message: i18n(
+        'SwapSha restarts with new chain swaps open on mainnet, up to ${max} SHA-256 sats each. Stop Mainnet Swaps turns them off again.',
+        { max: sats((await currentTerms()).maxSwapAmount) },
+      ),
+      result: null,
+    }
+  },
+)
+
+export const stopMainnetSwaps = sdk.Action.withoutInput(
+  'stop-mainnet-swaps',
+
+  async ({ effects }) => ({
+    name: i18n('Stop Mainnet Swaps'),
+    description: i18n(
+      'Turn down new swaps on mainnet again. Swaps already made carry on to their claim or refund. SwapSha restarts.',
+    ),
+    warning: null,
+    allowedStatuses: 'any',
+    group: i18n('Swaps'),
+    visibility: (await storeJson
+      .read((s) => s.operator?.mainnetSwaps)
+      .const(effects))
+      ? 'enabled'
+      : 'hidden',
+  }),
+
+  async ({ effects }) => {
+    await setMainnetSwaps(effects, false)
+    return {
+      version: '1',
+      title: i18n('Mainnet swaps stopped'),
+      message: i18n(
+        'New swaps on mainnet are turned down. Swaps already made carry on.',
       ),
       result: null,
     }

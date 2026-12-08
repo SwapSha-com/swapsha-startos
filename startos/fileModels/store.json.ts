@@ -48,6 +48,8 @@ const shape = z.looseObject({
       minSwapAmount: z.number().int().positive().optional().catch(undefined),
       maxSwapAmount: z.number().int().positive().optional().catch(undefined),
       paused: z.boolean().optional().catch(undefined),
+      // D57: the operator allowed mainnet swaps (Allow Mainnet Swaps)
+      mainnetSwaps: z.boolean().optional().catch(undefined),
     })
     .catch({}),
 })

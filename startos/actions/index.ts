@@ -3,7 +3,14 @@ import {
   connectLightningFork,
   disconnectLightningFork,
 } from './connectLightningFork'
-import { pauseSwaps, resumeSwaps, setLimits, setRate } from './operator'
+import {
+  allowMainnetSwaps,
+  pauseSwaps,
+  resumeSwaps,
+  setLimits,
+  setRate,
+  stopMainnetSwaps,
+} from './operator'
 import { swapsOverview } from './overview'
 import {
   exportRescueData,
@@ -18,6 +25,8 @@ export const actions = sdk.Actions.of()
   .addAction(setLimits)
   .addAction(pauseSwaps)
   .addAction(resumeSwaps)
+  .addAction(allowMainnetSwaps)
+  .addAction(stopMainnetSwaps)
   .addAction(connectLightningFork)
   .addAction(disconnectLightningFork)
   .addAction(exportRescueData)

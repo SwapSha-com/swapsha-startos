@@ -140,7 +140,7 @@ export const leaveTestMode = sdk.Action.withoutInput(
       version: '1',
       title: i18n('Test mode off'),
       message: i18n(
-        'SwapSha restarts on mainnet, where new swaps stay turned down until Phase 5.',
+        'SwapSha restarts on mainnet, where new swaps are turned down unless mainnet swaps are allowed.',
       ),
       result: null,
     }
