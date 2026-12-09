@@ -1,29 +1,23 @@
-import { apiPort, apiProxyPort, sidecarApiPort, sidecarWsPort } from './utils'
+import {
+  apiPort,
+  apiProxyPort,
+  pagePort,
+  pageRoot,
+  sidecarApiPort,
+  sidecarWsPort,
+} from './utils'
 
 // The API interface: one port for the backend's REST API, the sidecar's API
 // and its WebSocket, routed as swapsha-backend/docker/nginx.conf routes them
-// (the setup the backend's own Docker deployment uses). main.ts writes it to
-// the main volume; the nginx daemon reads it from /etc/nginx/conf.d.
+// (the setup the backend's own Docker deployment uses). A second server, on
+// its own port, serves the swap page with the same routes (3b step B1).
+// main.ts writes it to the main volume; the nginx daemon reads it from
+// /etc/nginx/conf.d.
 const backend = `http://127.0.0.1:${apiPort}`
 const sidecar = `http://127.0.0.1:${sidecarApiPort}`
 
-export const apiProxyConf = `# Written by SwapSha's main.ts on every start; edits are lost.
-server {
-    listen ${apiProxyPort};
-    server_tokens off;
-    # No access log: it would keep each user's address beside the swap IDs
-    # they look up (D36). Errors still go to the log.
-    access_log off;
-
-    add_header 'Access-Control-Allow-Origin' '*' always;
-    add_header 'Access-Control-Allow-Headers' '*' always;
-    add_header 'Access-Control-Allow-Methods' 'GET, PATCH, POST, DELETE, OPTIONS' always;
-
-    if ($request_method = OPTIONS) {
-        return 200;
-    }
-
-    location /v2/ws {
+// The API's routes, shared by the API interface and the swap page
+const apiRoutes = `    location /v2/ws {
         proxy_pass http://127.0.0.1:${sidecarWsPort}/;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -68,9 +62,72 @@ server {
     location ~ ^/v2/asset {
         proxy_pass ${sidecar};
     }
+`
 
+// 3b step B1: the swap page, swapsha-web-app's static build from the
+// package's assets, with the API's routes on the same address. The page is
+// built for mainnet (make web), so in test mode, where the API is on
+// testnet4, it is not served.
+const pageServer = (test: boolean) =>
+  test
+    ? `server {
+    listen ${pagePort};
+    server_tokens off;
+    access_log off;
+    default_type text/plain;
+
+    location / {
+        return 503 "SwapSha is in test mode. The swap page is built for mainnet and is off until Leave Test Mode.\\n";
+    }
+}
+`
+    : `server {
+    listen ${pagePort};
+    server_tokens off;
+    # No access log, as on the API (D36)
+    access_log off;
+
+${apiRoutes}
+    location /v2/ {
+        proxy_pass ${backend};
+    }
+
+    location / {
+        root ${pageRoot};
+        try_files $uri /index.html;
+    }
+
+    # A new build must reach the browser at once; the files it names carry
+    # a hash in their names, so they can be kept
+    location = /index.html {
+        root ${pageRoot};
+        add_header Cache-Control "no-cache" always;
+    }
+}
+`
+
+export const apiProxyConf = (
+  test: boolean,
+) => `# Written by SwapSha's main.ts on every start; edits are lost.
+server {
+    listen ${apiProxyPort};
+    server_tokens off;
+    # No access log: it would keep each user's address beside the swap IDs
+    # they look up (D36). Errors still go to the log.
+    access_log off;
+
+    add_header 'Access-Control-Allow-Origin' '*' always;
+    add_header 'Access-Control-Allow-Headers' '*' always;
+    add_header 'Access-Control-Allow-Methods' 'GET, PATCH, POST, DELETE, OPTIONS' always;
+
+    if ($request_method = OPTIONS) {
+        return 200;
+    }
+
+${apiRoutes}
     location / {
         proxy_pass ${backend};
     }
 }
-`
+
+${pageServer(test)}`

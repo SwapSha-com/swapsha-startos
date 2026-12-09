@@ -11,6 +11,7 @@ import {
   apiPort,
   apiProxyPort,
   apiProxySubpath,
+  assetsMount,
   companionRpcLocalHostId,
   companionRpcLocalPort,
   dataDir,
@@ -450,9 +451,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
   }
   await (test ? boltzConfTest : boltzConf).write(effects, conf)
 
-  // The API interface's nginx config (A3b)
+  // The nginx config of the API interface (A3b) and the swap page (B1)
   await mkdir(sdk.volumes.main.subpath(apiProxySubpath), { recursive: true })
-  await sdk.volumes.main.writeFile(`${apiProxySubpath}/api.conf`, apiProxyConf)
+  await sdk.volumes.main.writeFile(
+    `${apiProxySubpath}/api.conf`,
+    apiProxyConf(!!test),
+  )
 
   let backendMounts = sdk.Mounts.of().mountVolume({
     volumeId: 'main',
@@ -535,12 +539,16 @@ export const main = sdk.setupMain(async ({ effects }) => {
         subcontainer: sdk.SubContainer.of(
           effects,
           { imageId: 'nginx' },
-          sdk.Mounts.of().mountVolume({
-            volumeId: 'main',
-            subpath: apiProxySubpath,
-            mountpoint: '/etc/nginx/conf.d',
-            readonly: true,
-          }),
+          sdk.Mounts.of()
+            .mountVolume({
+              volumeId: 'main',
+              subpath: apiProxySubpath,
+              mountpoint: '/etc/nginx/conf.d',
+              readonly: true,
+            })
+            // The whole assets directory, so nginx still starts (and the
+            // API still answers) in a package built without the page
+            .mountAssets({ subpath: null, mountpoint: assetsMount }),
           'api',
         ),
         exec: { command: sdk.useEntrypoint() },

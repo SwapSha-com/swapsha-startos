@@ -1,6 +1,6 @@
 # SwapSha
 
-SwapSha is test software for non-custodial swaps between Bitcoin (BTC) and coins on the SHA-256 chain (Spamcoin). It has not been audited. On mainnet every new swap is turned down: the service checks your nodes, serves its API and shows its dashboard, but makes no swaps.
+SwapSha is test software for non-custodial swaps between Bitcoin (BTC) and coins on the SHA-256 chain (Spamcoin). It has not been audited. On mainnet new swaps are turned down until you run Allow Mainnet Swaps (chain swaps only, small amounts); until then the service checks your nodes, serves its API and swap page and shows its dashboard, but makes no swaps.
 
 ## Before you start
 
@@ -11,10 +11,16 @@ SwapSha is test software for non-custodial swaps between Bitcoin (BTC) and coins
 
 At install SwapSha creates `seed.dat`. Its wallets on both nodes and the keys of every swap come from it. A StartOS backup of SwapSha holds `seed.dat`, the database and the settings: make one after installing, and before you uninstall.
 
+## Swap page
+
+The Swap page interface is SwapSha's web page, served by this package with the API on the same address. Open it from one of the interface's LAN or Tor addresses. The page keeps each swap, and the rescue key it asks you to download, in the browser for the address you opened it on: finish a swap on the address you started it on, and keep the rescue key file. In test mode the page is off; it is built for mainnet.
+
 ## Actions
 
 - **Swaps Overview**: whether new swaps are open, the terms, liquidity on each chain, the nodes, open swaps and alerts.
 - **Set Rate and Fees**, **Set Limits**, **Pause Swaps**, **Resume Swaps**: the terms new swaps would get.
+- **Allow Mainnet Swaps**, **Stop Mainnet Swaps**: open or close new chain swaps on mainnet, with real coins, at most 200,000 SHA-256 sats each.
+- **Deposit Addresses**: a new receive address in each of SwapSha's wallets, for adding liquidity. Send only coins that exist on their own chain alone; SwapSha checks every coin at its next start.
 - **Connect Lightning Fork**, **Disconnect Lightning Fork**.
 - **Export Rescue Data**: each open swap, SwapSha's lockup in it, and what Rescue Swap would do with it. Works in any state.
 - **Rescue Swap**: only while SwapSha is stopped. Refunds SwapSha's own lockup of an open swap once its timeout block is reached, or claims the user's lockup when SwapSha already knows the swap's secret, signed with keys from `seed.dat`. SwapSha adopts the rescue when it starts again.

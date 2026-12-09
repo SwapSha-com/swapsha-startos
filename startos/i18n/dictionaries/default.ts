@@ -254,6 +254,10 @@ const dict = {
   'New addresses each time. Restart SwapSha after the coins confirm, so the D26 check runs before any swap; Allow Mainnet Swaps restarts it too. Swaps Overview shows the balances.': 225,
   'BTC wallet (BLAKE2b chain)': 226,
   'SHA-256 wallet': 227,
+
+  // 3b step B1: the swap page
+  'Swap page': 228,
+  'The SwapSha web page for swaps with this provider, served with the API on the same address.': 229,
 } as const
 
 /**

@@ -43,6 +43,14 @@ export const apiHostId = 'api'
 export const apiProxyPort = 9006
 export const apiProxySubpath = 'nginx' // on main, mounted at /etc/nginx/conf.d
 
+// The swap page (3b step B1): swapsha-web-app, built on the Mac into
+// assets/web (make web) and served by the same nginx on its own port, with
+// the API routes on the same address so the page needs no API URL (D51)
+export const pageHostId = 'page'
+export const pagePort = 9007
+export const assetsMount = '/usr/share/swapsha-assets' // the package's assets
+export const pageRoot = `${assetsMount}/web`
+
 // Lightning Fork (D42), as its package defines it (paulscode/
 // lightning-fork-startos 9936a39): gRPC on host `grpc`, port 10009, LND's own
 // TLS (passthrough, bound once the wallet is open); `public/` on its main

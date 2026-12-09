@@ -230,6 +230,8 @@ export default {
     225: 'Direcciones nuevas cada vez. Reinicia SwapSha cuando las monedas se confirmen, para que la comprobación D26 se haga antes de cualquier swap; Permitir swaps en mainnet también lo reinicia. El Resumen de swaps muestra los saldos.',
     226: 'Monedero de BTC (cadena BLAKE2b)',
     227: 'Monedero SHA-256',
+    228: 'Página de swaps',
+    229: 'La página web de SwapSha para hacer swaps con este proveedor, servida junto con la API en la misma dirección.',
   },
   de_DE: {
     0: 'Starte SwapSha!',
@@ -460,6 +462,8 @@ export default {
     225: 'Jedes Mal neue Adressen. Starten Sie SwapSha neu, sobald die Coins bestätigt sind, damit die D26-Prüfung vor jedem Swap läuft; Mainnet-Swaps erlauben startet es ebenfalls neu. Die Swap-Übersicht zeigt die Guthaben.',
     226: 'BTC-Wallet (BLAKE2b-Chain)',
     227: 'SHA-256-Wallet',
+    228: 'Swap-Seite',
+    229: 'Die SwapSha-Webseite für Swaps mit diesem Anbieter, zusammen mit der API unter derselben Adresse bereitgestellt.',
   },
   pl_PL: {
     0: 'Uruchamianie SwapSha!',
@@ -690,6 +694,8 @@ export default {
     225: 'Za każdym razem nowe adresy. Uruchom SwapSha ponownie po potwierdzeniu monet, aby sprawdzenie D26 odbyło się przed każdym swapem; Zezwól na swapy na mainnecie też go uruchamia ponownie. Przegląd swapów pokazuje salda.',
     226: 'Portfel BTC (łańcuch BLAKE2b)',
     227: 'Portfel SHA-256',
+    228: 'Strona swapów',
+    229: 'Strona internetowa SwapSha do swapów z tym dostawcą, udostępniana razem z API pod tym samym adresem.',
   },
   fr_FR: {
     0: 'Démarrage de SwapSha !',
@@ -920,5 +926,7 @@ export default {
     225: "De nouvelles adresses à chaque fois. Redémarrez SwapSha une fois les pièces confirmées, pour que la vérification D26 ait lieu avant tout swap ; Autoriser les swaps sur le mainnet le redémarre aussi. L'Aperçu des swaps affiche les soldes.",
     226: 'Portefeuille BTC (chaîne BLAKE2b)',
     227: 'Portefeuille SHA-256',
+    228: 'Page de swap',
+    229: "La page web de SwapSha pour les swaps avec ce fournisseur, servie avec l'API à la même adresse.",
   },
 } satisfies Record<string, LangDict>

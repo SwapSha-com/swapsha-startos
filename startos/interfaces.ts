@@ -1,6 +1,6 @@
 import { i18n } from './i18n'
 import { sdk } from './sdk'
-import { apiHostId, apiProxyPort } from './utils'
+import { apiHostId, apiProxyPort, pageHostId, pagePort } from './utils'
 
 // The API interface (blueprint 6.3, build step A3b): REST and WebSocket, the
 // API the web app and Crossbill call, over LAN and Tor. nginx serves it on
@@ -26,5 +26,27 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
     query: {},
   })
 
-  return [await origin.export([api])]
+  // 3b step B1: the swap page, served with the API's routes on its own
+  // address, so the page talks to the API wherever it is opened
+  const pageMulti = sdk.MultiHost.of(effects, pageHostId)
+  const pageOrigin = await pageMulti.bindPort(pagePort, {
+    protocol: 'http',
+    preferredExternalPort: pagePort,
+  })
+
+  const page = sdk.createInterface(effects, {
+    name: i18n('Swap page'),
+    id: 'page',
+    description: i18n(
+      'The SwapSha web page for swaps with this provider, served with the API on the same address.',
+    ),
+    type: 'ui',
+    masked: false,
+    schemeOverride: null,
+    username: null,
+    path: '',
+    query: {},
+  })
+
+  return [await origin.export([api]), await pageOrigin.export([page])]
 })
