@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.13.0:6',
+  version: '3.13.0:7',
   releaseNotes: {
     en_US:
-      'New Swap page interface: the SwapSha web page, served by this package over LAN and Tor with the API on the same address, so it needs no setup. The page is built for mainnet and is off in test mode. Test software: not audited.',
+      "The SHA-256 chain's coin is now called SHAcoin in the package text and on the swap page, in place of Spamcoin (D61). The description now says how mainnet swaps are switched on. Test software: not audited.",
     es_ES:
-      'Nueva interfaz Página de swaps: la página web de SwapSha, servida por este paquete por LAN y Tor junto con la API en la misma dirección, así que no necesita configuración. La página está hecha para mainnet y se apaga en modo de prueba. Software de prueba: no ha sido auditado.',
+      'La moneda de la cadena SHA-256 se llama ahora SHAcoin en los textos del paquete y en la página de swaps, en lugar de Spamcoin (D61). La descripción explica ahora cómo se activan los swaps en mainnet. Software de prueba: no ha sido auditado.',
     de_DE:
-      'Neue Schnittstelle Swap-Seite: die SwapSha-Webseite, von diesem Paket über LAN und Tor zusammen mit der API unter derselben Adresse bereitgestellt, daher ohne Einrichtung. Die Seite ist für das Mainnet gebaut und im Testmodus aus. Testsoftware: nicht geprüft.',
+      'Die Coin der SHA-256-Chain heißt jetzt SHAcoin in den Texten des Pakets und auf der Swap-Seite, statt Spamcoin (D61). Die Beschreibung sagt jetzt, wie Mainnet-Swaps eingeschaltet werden. Testsoftware: nicht geprüft.',
     pl_PL:
-      'Nowy interfejs Strona swapów: strona internetowa SwapSha, udostępniana przez ten pakiet w sieci LAN i przez Tor razem z API pod tym samym adresem, więc nie wymaga konfiguracji. Strona jest zbudowana dla mainnetu i w trybie testowym jest wyłączona. Oprogramowanie testowe: nie przeszło audytu.',
+      'Moneta łańcucha SHA-256 nazywa się teraz SHAcoin w tekstach pakietu i na stronie swapów, zamiast Spamcoin (D61). Opis mówi teraz, jak włącza się swapy w sieci głównej. Oprogramowanie testowe: nie przeszło audytu.',
     fr_FR:
-      "Nouvelle interface Page de swap : la page web de SwapSha, servie par ce paquet en LAN et par Tor avec l'API à la même adresse, donc sans configuration. La page est construite pour le mainnet et désactivée en mode test. Logiciel de test : non audité.",
+      "La pièce de la chaîne SHA-256 s'appelle désormais SHAcoin dans les textes du paquet et sur la page de swap, au lieu de Spamcoin (D61). La description indique maintenant comment les swaps sur le mainnet sont activés. Logiciel de test : non audité.",
   },
   migrations: {
     up: async ({ effects }) => {},

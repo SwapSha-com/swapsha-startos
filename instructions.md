@@ -1,6 +1,6 @@
 # SwapSha
 
-SwapSha is test software for non-custodial swaps between Bitcoin (BTC) and coins on the SHA-256 chain (Spamcoin). It has not been audited. On mainnet new swaps are turned down until you run Allow Mainnet Swaps (chain swaps only, small amounts); until then the service checks your nodes, serves its API and swap page and shows its dashboard, but makes no swaps.
+SwapSha is test software for non-custodial swaps between Bitcoin (BTC) and coins on the SHA-256 chain (SHAcoin). It has not been audited. On mainnet new swaps are turned down until you run Allow Mainnet Swaps (chain swaps only, small amounts); until then the service checks your nodes, serves its API and swap page and shows its dashboard, but makes no swaps.
 
 ## Before you start
 
