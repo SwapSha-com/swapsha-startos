@@ -6,7 +6,7 @@
 
 > **Upstream repo:** <https://github.com/SwapSha-com/swapsha-backend>
 
-SwapSha is an open-source, non-custodial swap between Bitcoin (BTC) and coins on the SHA-256 chain (SHAcoin), built on a fork of the Boltz backend. This repository packages it for StartOS.
+SwapSha is an open-source, non-custodial swap between Bitcoin (BTC) and coins on the SHA-256 chain (Spamcoin, SPM), built on a fork of the Boltz backend. This repository packages it for StartOS.
 
 **Status: work in progress.** The backend runs against the two Knots nodes (and Lightning Fork, when connected) and turns down every new swap on mainnet until Phase 5. The operator sets the rate, fees, limits and a pause through actions. SwapSha is test software: it has not been audited, and swaps on mainnet are switched off in the code.
 
