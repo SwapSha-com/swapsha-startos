@@ -54,6 +54,23 @@ type OpenSwap = {
   data: { symbol?: string; expected: number; timeout: number }[]
 }
 
+// D60: a claim SwapSha broadcast of a user's lockup (the backend's
+// server_claims), pending until it confirms
+type ServerClaimRow = {
+  id: string
+  type: 'chain' | 'submarine'
+  symbol: string
+  tx: string
+  rate: number
+  timeout: number
+  bumps: number
+  status: 'pending' | 'replaced'
+}
+
+// D60: the backend warns from this many blocks before the user's refund
+// opens (URGENT_BLOCKS in lib/swap/ClaimWatcher.ts)
+const claimAlertBlocks = 12
+
 type ChainPair = {
   rate: number
   fees: { percentage: number }
@@ -72,8 +89,21 @@ export type Overview = {
   balances: Balances | null
   nodes: Record<ChainSymbol, NodeState>
   swaps: OpenSwap[] | null
+  claims: ServerClaimRow[] | null
   problems: string[]
 }
+
+// D60: claims still waiting to confirm, and those another spend replaced in
+// the last week. The backend creates the table at its first start of
+// 3.13.0:9, so a missing table reads as no claims
+const serverClaimsSql = `
+select coalesce(json_agg(c order by c.timeout), '[]'::json) from (
+  select swap_id as id, swap_type as type, symbol, transaction_id as tx,
+    fee_rate as rate, timeout_block_height as timeout, bumps, status
+  from server_claims
+  where status = 'pending'
+    or (status = 'replaced' and updated_at > now() - interval '7 days')
+) c`
 
 // Not final in the backend (lib/consts/Enums.ts, Final*Events)
 const openSwapsSql = `
@@ -150,6 +180,7 @@ export const gatherOverview = async (
     balances: null,
     nodes: { BTC: {}, SHA256: {} },
     swaps: null,
+    claims: null,
     problems,
   }
 
@@ -267,6 +298,44 @@ export const gatherOverview = async (
         problems.push(
           i18n('Could not read ${what}: ${reason}', {
             what: i18n('the open swaps'),
+            reason: reason(e),
+          }),
+        )
+      }
+
+      const claims = await sub.exec(
+        [
+          'psql',
+          '-h',
+          '127.0.0.1',
+          '-U',
+          pgUser,
+          '-d',
+          pgDatabase,
+          '-At',
+          '-v',
+          'ON_ERROR_STOP=1',
+          '-c',
+          serverClaimsSql,
+        ],
+        { env: { PGPASSWORD: store?.pgPassword ?? '' }, timeout: 20_000 },
+      )
+      try {
+        if (claims.exitCode !== 0) {
+          const stderr = String(claims.stderr)
+          if (!/server_claims" does not exist/.test(stderr)) {
+            throw new Error(stderr)
+          }
+          overview.claims = []
+        } else {
+          overview.claims = JSON.parse(
+            String(claims.stdout),
+          ) as ServerClaimRow[]
+        }
+      } catch (e) {
+        problems.push(
+          i18n('Could not read ${what}: ${reason}', {
+            what: i18n("SwapSha's claims"),
             reason: reason(e),
           }),
         )
@@ -394,6 +463,32 @@ export const overviewAlerts = (o: Overview): string[] => {
           blocks: sats(n.blocks ?? 0),
           headers: sats(n.headers ?? 0),
         }),
+      )
+    }
+  }
+  // D60: a claim still unconfirmed close to the user's refund, or lost
+  for (const claim of o.claims ?? []) {
+    if (claim.status === 'replaced') {
+      alerts.push(
+        i18n(
+          "SwapSha's ${chain} claim of swap ${id} was lost: another spend of the user's lockup confirmed instead (D60). See the logs.",
+          { chain: chainName(claim.symbol), id: claim.id },
+        ),
+      )
+      continue
+    }
+    const height = o.nodes[claim.symbol as ChainSymbol]?.blocks
+    if (height !== undefined && claim.timeout - height <= claimAlertBlocks) {
+      alerts.push(
+        i18n(
+          "SwapSha's ${chain} claim of swap ${id} is still unconfirmed at ${rate} sat/vB, ${blocks} blocks before the user's refund opens (D60). SwapSha raises its fee every block; the logs show each raise.",
+          {
+            chain: chainName(claim.symbol),
+            id: claim.id,
+            rate: String(claim.rate),
+            blocks: String(claim.timeout - height),
+          },
+        ),
       )
     }
   }
@@ -608,6 +703,36 @@ export const overviewMarkdown = (o: Overview): string => {
         }),
       )
     }
+  }
+
+  // D60: claims still waiting to confirm, shown only when there are any
+  const claims = o.claims ?? []
+  if (claims.length > 0) {
+    parts.push(
+      `### ${i18n("SwapSha's claims waiting to confirm (${count})", {
+        count: String(claims.length),
+      })}`,
+    )
+    parts.push(
+      table(
+        [
+          i18n('Swap'),
+          i18n('Claim'),
+          i18n('Fee rate'),
+          i18n('Fee raises'),
+          i18n("User's refund opens"),
+        ],
+        claims.map((c) => [
+          `\`${c.id}\``,
+          c.status === 'replaced'
+            ? i18n('Lost: another spend confirmed')
+            : `\`${c.tx.slice(0, 8)}...\``,
+          i18n('${rate} sat/vB', { rate: String(c.rate) }),
+          String(c.bumps),
+          expiry(o, c.symbol, c.timeout),
+        ]),
+      ),
+    )
   }
 
   parts.push(`### ${i18n('Alerts')}`)

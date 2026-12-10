@@ -258,6 +258,17 @@ const dict = {
   // 3b step B1: the swap page
   'Swap page': 228,
   'The SwapSha web page for swaps with this provider, served with the API on the same address.': 229,
+
+  // D60: SwapSha's claims, watched until they confirm
+  "SwapSha's claims": 230,
+  "SwapSha's ${chain} claim of swap ${id} was lost: another spend of the user's lockup confirmed instead (D60). See the logs.": 231,
+  "SwapSha's ${chain} claim of swap ${id} is still unconfirmed at ${rate} sat/vB, ${blocks} blocks before the user's refund opens (D60). SwapSha raises its fee every block; the logs show each raise.": 232,
+  "SwapSha's claims waiting to confirm (${count})": 233,
+  Claim: 234,
+  'Fee raises': 235,
+  "User's refund opens": 236,
+  'Lost: another spend confirmed': 237,
+  '${rate} sat/vB': 238,
 } as const
 
 /**
