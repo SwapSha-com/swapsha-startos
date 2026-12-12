@@ -584,11 +584,15 @@ export const main = sdk.setupMain(async ({ effects }) => {
                 ),
               }
             }
+            // L2: on mainnet Lightning swaps stay off until Phase 5, so a
+            // Lightning Fork that does not answer takes nothing away from
+            // the swaps on offer. StartOS has no warning state for a health
+            // check; the neutral one says what is wrong without a failure.
             if (!test && !lfGrpc) {
               return {
-                result: 'failure',
+                result: 'disabled',
                 message: i18n(
-                  "Waiting for Lightning Fork's gRPC: installed, running, with its wallet open",
+                  'Lightning Fork is not answering (is it installed, running, with its wallet open?). Chain swaps are not affected; Lightning swaps stay off until Phase 5.',
                 ),
               }
             }
@@ -614,6 +618,14 @@ export const main = sdk.setupMain(async ({ effects }) => {
                         'Connected to Lightning Fork (node ${key}) with the read-only macaroon. Lightning swaps stay off until Phase 5.',
                         { key: `${key.slice(0, 10)}...` },
                       ),
+                }
+              }
+              if (!test) {
+                return {
+                  result: 'disabled',
+                  message: i18n(
+                    'The backend is not connected to Lightning Fork: see the log, and restart SwapSha once Lightning Fork is back with its wallet open. Chain swaps are not affected; Lightning swaps stay off until Phase 5.',
+                  ),
                 }
               }
               return {

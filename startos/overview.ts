@@ -51,7 +51,17 @@ type OpenSwap = {
   side: number
   status: string
   reason: string | null
-  data: { symbol?: string; expected: number; timeout: number }[]
+  data: {
+    symbol?: string
+    expected: number
+    timeout: number
+    // The lockup seen on this side, once there is one (chain swaps)
+    lockup?: string | null
+    vout?: number | null
+  }[]
+  // L3: a swap refused as REPLAY_FLAGGED whose user's lockup is spent, so
+  // the user has refunded it and nothing is left to do
+  lockupSpent?: boolean
 }
 
 // D60: a claim SwapSha broadcast of a user's lockup (the backend's
@@ -111,7 +121,8 @@ select coalesce(json_agg(t order by t.created desc), '[]'::json) from (
   select 'chain' as type, c.id, c.pair, c."orderSide" as side, c.status,
     c."failureReason" as reason, c."createdAt" as created,
     (select json_agg(json_build_object('symbol', d.symbol,
-       'expected', d."expectedAmount", 'timeout', d."timeoutBlockHeight"))
+       'expected', d."expectedAmount", 'timeout', d."timeoutBlockHeight",
+       'lockup', d."transactionId", 'vout', d."transactionVout"))
      from "chainSwapData" d where d."swapId" = c.id) as data
   from "chainSwaps" c
   where c.status not in ('swap.expired', 'transaction.failed',
@@ -138,6 +149,7 @@ const nodeRpc = async (
   address: string,
   login: { user: string; password: string },
   method: string,
+  params: unknown[] = [],
 ) => {
   const res = await fetch(`http://${address}/`, {
     method: 'POST',
@@ -146,7 +158,7 @@ const nodeRpc = async (
       Authorization: `Basic ${Buffer.from(`${login.user}:${login.password}`).toString('base64')}`,
     },
     // The Companion's btc-rpc-proxy refuses a request without params
-    body: JSON.stringify({ jsonrpc: '1.0', id: 'swapsha', method, params: [] }),
+    body: JSON.stringify({ jsonrpc: '1.0', id: 'swapsha', method, params }),
     signal: AbortSignal.timeout(5_000),
   })
   const body = (await res.json()) as {
@@ -205,6 +217,10 @@ export const gatherOverview = async (
   }
 
   // Each node's chain, through the same RPC login the backend uses
+  const reached: Record<
+    string,
+    { address: string; login: { user: string; password: string } }
+  > = {}
   await Promise.all(
     nodes.map(async ({ id, symbol }) => {
       const login = test ? testRpcLogin : store?.rpc?.[id]
@@ -220,6 +236,7 @@ export const gatherOverview = async (
               })
               .once()
         if (!address || !login) throw new Error(i18n('not reachable'))
+        reached[symbol] = { address, login }
         const info = (await nodeRpc(address, login, 'getblockchaininfo')) as {
           blocks: number
           headers: number
@@ -343,6 +360,39 @@ export const gatherOverview = async (
     },
   )
 
+  // L3: a REPLAY_FLAGGED swap stays open until it expires, and its alert
+  // with it, even after the user has refunded. Ask the node of the user's
+  // lockup whether that output is still unspent (mempool spends count); once
+  // it is spent the alert is dropped. No answer leaves the alert standing.
+  await Promise.all(
+    (overview.swaps ?? []).map(async (swap) => {
+      if (swap.type !== 'chain' || !swap.reason?.startsWith('REPLAY_FLAGGED')) {
+        return
+      }
+      const symbol = userLockSymbol(swap)
+      const side = swap.data.find((d) => d.symbol === symbol)
+      const node = reached[symbol]
+      if (
+        !node ||
+        !side?.lockup ||
+        side.vout === null ||
+        side.vout === undefined
+      ) {
+        return
+      }
+      try {
+        const unspent = await nodeRpc(node.address, node.login, 'gettxout', [
+          side.lockup,
+          side.vout,
+          true,
+        ])
+        swap.lockupSpent = unspent === null || unspent === undefined
+      } catch {
+        // Unknown: keep the alert
+      }
+    }),
+  )
+
   return overview
 }
 
@@ -438,7 +488,8 @@ const liquidityRows = (o: Overview) => {
 export const overviewAlerts = (o: Overview): string[] => {
   const alerts: string[] = []
   for (const swap of o.swaps ?? []) {
-    if (swap.reason?.startsWith('REPLAY_FLAGGED')) {
+    // L3: no alert once the user's lockup is spent (refunded)
+    if (swap.reason?.startsWith('REPLAY_FLAGGED') && !swap.lockupSpent) {
       alerts.push(
         i18n(
           "REPLAY_FLAGGED: chain swap ${id}. The backend did not lock because the user's lockup could be replayed; the user has to refund it.",
@@ -539,6 +590,13 @@ const expiry = (o: Overview, symbol: string, timeout: number) => {
   )
 }
 
+// The chain a chain swap's user locks on (getChainCurrency in the backend's
+// lib/Utils.ts; side 1 is sell)
+const userLockSymbol = (swap: OpenSwap): string => {
+  const [base, quote] = swap.pair.split('/')
+  return swap.side === 1 ? base : quote
+}
+
 // [user locks, SwapSha locks or pays], per swap type and order side
 // (getChainCurrency in the backend's lib/Utils.ts; 1 is sell)
 const swapRow = (o: Overview, swap: OpenSwap) => {
@@ -569,7 +627,10 @@ const swapRow = (o: Overview, swap: OpenSwap) => {
     swap.type === 'chain'
       ? swap.data.find((d) => d.symbol === from)
       : swap.data[0]
-  const status = swap.reason ? `${swap.status}: ${swap.reason}` : swap.status
+  const stated = swap.reason ? `${swap.status}: ${swap.reason}` : swap.status
+  const status = swap.lockupSpent
+    ? `${stated} ${i18n("The user's lockup has been spent since: refunded.")}`
+    : stated
   return [
     `${kind} \`${swap.id}\``,
     i18n('${from} to ${to}', {

@@ -269,6 +269,13 @@ const dict = {
   "User's refund opens": 236,
   'Lost: another spend confirmed': 237,
   '${rate} sat/vB': 238,
+
+  // L2: Lightning Fork not answering on mainnet, where Lightning swaps are off
+  'Lightning Fork is not answering (is it installed, running, with its wallet open?). Chain swaps are not affected; Lightning swaps stay off until Phase 5.': 239,
+  'The backend is not connected to Lightning Fork: see the log, and restart SwapSha once Lightning Fork is back with its wallet open. Chain swaps are not affected; Lightning swaps stay off until Phase 5.': 240,
+
+  // L3: a REPLAY_FLAGGED swap the user has refunded
+  "The user's lockup has been spent since: refunded.": 241,
 } as const
 
 /**

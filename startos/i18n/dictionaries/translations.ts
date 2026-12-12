@@ -241,6 +241,9 @@ export default {
     236: 'Se abre el reembolso del usuario',
     237: 'Perdido: se confirmó otro gasto',
     238: '${rate} sat/vB',
+    239: 'Lightning Fork no responde (¿está instalado, en marcha y con su monedero desbloqueado?). Los swaps entre cadenas no se ven afectados; los swaps Lightning siguen desactivados hasta la fase 5.',
+    240: 'El backend no está conectado a Lightning Fork: mira el registro y reinicia SwapSha cuando Lightning Fork vuelva con su monedero desbloqueado. Los swaps entre cadenas no se ven afectados; los swaps Lightning siguen desactivados hasta la fase 5.',
+    241: 'El bloqueo del usuario ya se ha gastado: reembolsado.',
   },
   de_DE: {
     0: 'Starte SwapSha!',
@@ -482,6 +485,9 @@ export default {
     236: 'Rückerstattung des Nutzers ab',
     237: 'Verloren: eine andere Ausgabe wurde bestätigt',
     238: '${rate} sat/vB',
+    239: 'Lightning Fork antwortet nicht (installiert, gestartet und mit entsperrter Wallet?). Chain-Swaps sind nicht betroffen; Lightning-Swaps bleiben bis Phase 5 aus.',
+    240: 'Das Backend ist nicht mit Lightning Fork verbunden: siehe Log, und starte SwapSha neu, sobald Lightning Fork mit entsperrter Wallet zurück ist. Chain-Swaps sind nicht betroffen; Lightning-Swaps bleiben bis Phase 5 aus.',
+    241: 'Das Lockup des Nutzers wurde inzwischen ausgegeben: rückerstattet.',
   },
   pl_PL: {
     0: 'Uruchamianie SwapSha!',
@@ -723,6 +729,9 @@ export default {
     236: 'Zwrot użytkownika możliwy od',
     237: 'Utracony: potwierdzono inny wydatek',
     238: '${rate} sat/vB',
+    239: 'Lightning Fork nie odpowiada (czy jest zainstalowany, uruchomiony i ma odblokowany portfel?). Swapy między łańcuchami działają bez zmian; swapy Lightning pozostają wyłączone do fazy 5.',
+    240: 'Backend nie jest połączony z Lightning Fork: zobacz log i uruchom SwapSha ponownie, gdy Lightning Fork wróci z odblokowanym portfelem. Swapy między łańcuchami działają bez zmian; swapy Lightning pozostają wyłączone do fazy 5.',
+    241: 'Blokada użytkownika została już wydana: zwrócona.',
   },
   fr_FR: {
     0: 'Démarrage de SwapSha !',
@@ -964,5 +973,8 @@ export default {
     236: "Remboursement de l'utilisateur possible à",
     237: 'Perdue : une autre dépense a été confirmée',
     238: '${rate} sat/vB',
+    239: "Lightning Fork ne répond pas (est-il installé, démarré, avec son portefeuille déverrouillé ?). Les swaps entre chaînes ne sont pas touchés ; les swaps Lightning restent désactivés jusqu'à la phase 5.",
+    240: "Le backend n'est pas connecté à Lightning Fork : voir le journal, et redémarrer SwapSha une fois Lightning Fork revenu avec son portefeuille déverrouillé. Les swaps entre chaînes ne sont pas touchés ; les swaps Lightning restent désactivés jusqu'à la phase 5.",
+    241: "Le verrouillage de l'utilisateur a été dépensé depuis : remboursé.",
   },
 } satisfies Record<string, LangDict>
