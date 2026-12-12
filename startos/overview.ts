@@ -366,7 +366,15 @@ export const gatherOverview = async (
   // it is spent the alert is dropped. No answer leaves the alert standing.
   await Promise.all(
     (overview.swaps ?? []).map(async (swap) => {
-      if (swap.type !== 'chain' || !swap.reason?.startsWith('REPLAY_FLAGGED')) {
+      // RESTARTED (D65): refused after a restart; no alert, but its line in
+      // Swaps Overview says when the user has refunded
+      if (
+        swap.type !== 'chain' ||
+        !(
+          swap.reason?.startsWith('REPLAY_FLAGGED') ||
+          swap.reason?.startsWith('RESTARTED')
+        )
+      ) {
         return
       }
       const symbol = userLockSymbol(swap)
