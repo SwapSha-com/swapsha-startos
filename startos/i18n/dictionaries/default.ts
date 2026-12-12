@@ -276,6 +276,13 @@ const dict = {
 
   // L3: a REPLAY_FLAGGED swap the user has refunded
   "The user's lockup has been spent since: refunded.": 241,
+
+  // B4 (D67): the client service, this install's own nodes for the swap page
+  'Own nodes': 242,
+  'Waiting for the service that reads your nodes': 243,
+  'The swap page waits: the ${chain} node is not answering.': 244,
+  'The swap page waits: the ${chain} node is not in sync (${problem}).': 245,
+  'The swap page reads both chains from your own nodes: BTC at block ${btc}, SHA-256 at block ${sha}.': 246,
 } as const
 
 /**

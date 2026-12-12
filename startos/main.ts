@@ -11,6 +11,9 @@ import {
   apiPort,
   apiProxyPort,
   apiProxySubpath,
+  chainServiceEntry,
+  chainServiceMaxTipAgeMinutes,
+  chainServicePort,
   assetsMount,
   companionRpcLocalHostId,
   companionRpcLocalPort,
@@ -45,6 +48,63 @@ import {
 } from './utils'
 
 // "10.0.3.1:18432" -> host and port
+// B4 (D67): what the client service says of the two nodes, for the Own nodes
+// health check. The swap page stops and waits while a node does not answer
+// or is not in sync, so this is where the operator sees why.
+const ownNodes = async (): Promise<{
+  result: 'success' | 'loading' | 'failure' | 'starting'
+  message: string
+}> => {
+  const heights: Record<string, number> = {}
+  for (const symbol of ['BTC', 'SHA256'] as const) {
+    let res: Response
+    try {
+      res = await fetch(
+        `http://127.0.0.1:${chainServicePort}/${symbol}/status`,
+        { signal: AbortSignal.timeout(10_000) },
+      )
+    } catch {
+      return {
+        result: 'starting',
+        message: i18n('Waiting for the service that reads your nodes'),
+      }
+    }
+    const status = (await res.json()) as {
+      height?: number
+      synced?: boolean
+      problem?: string
+      error?: string
+    }
+    const chain = symbol === 'BTC' ? 'BTC' : 'SHA-256'
+    if (!res.ok) {
+      return {
+        result: 'failure',
+        message: i18n(
+          'The swap page waits: the ${chain} node is not answering.',
+          { chain },
+        ),
+      }
+    }
+    if (!status.synced) {
+      return {
+        result: 'loading',
+        message: i18n(
+          'The swap page waits: the ${chain} node is not in sync (${problem}).',
+          { chain, problem: status.problem ?? '' },
+        ),
+      }
+    }
+    heights[symbol] = status.height ?? 0
+  }
+  return {
+    result: 'success',
+    message: i18n(
+      'The swap page reads both chains from your own nodes: BTC at block ${btc}, SHA-256 at block ${sha}.',
+      { btc: String(heights.BTC), sha: String(heights.SHA256) },
+    ),
+  }
+}
+
 const hostPort = (address: string) => {
   const i = address.lastIndexOf(':')
   return { host: address.slice(0, i), port: Number(address.slice(i + 1)) }
@@ -722,6 +782,48 @@ export const main = sdk.setupMain(async ({ effects }) => {
           },
         },
         requires: ['backend'],
+      })
+      // B4 (D36 item 2, D51, D67): the client service. The swap page asks
+      // it, not the provider, what is true on the chains; it answers from
+      // this install's own two nodes, with the logins the package holds (a
+      // browser cannot). It runs beside the backend and needs nothing of it.
+      // The SHA-256 node is reached past the Companion's RPC proxy, as the
+      // rescue does (D40). Not in test mode, where the page is off.
+      .addDaemon('chain', {
+        subcontainer: sdk.SubContainer.of(
+          effects,
+          { imageId: 'swapsha' },
+          sdk.Mounts.of(),
+          'chain',
+        ),
+        exec: test
+          ? { command: ['sleep', 'infinity'] }
+          : {
+              command: ['node', chainServiceEntry],
+              env: {
+                SWAPSHA_CHAIN_SERVICE: JSON.stringify({
+                  port: chainServicePort,
+                  maxTipAgeMinutes: chainServiceMaxTipAgeMinutes,
+                  chains: {
+                    BTC: {
+                      url: `http://${btcRpc}/`,
+                      user: btcLogin!.user,
+                      password: btcLogin!.password,
+                    },
+                    SHA256: {
+                      url: `http://${shaRpcLocal}/`,
+                      user: shaLogin!.user,
+                      password: shaLogin!.password,
+                    },
+                  },
+                }),
+              },
+            },
+        ready: {
+          display: test ? null : i18n('Own nodes'),
+          fn: () => (test ? { result: 'disabled', message: null } : ownNodes()),
+        },
+        requires: [],
       })
       // A4b, D44: the rescue file, checked against the database once a minute
       // and rewritten when the open swaps change, for every backup to hold

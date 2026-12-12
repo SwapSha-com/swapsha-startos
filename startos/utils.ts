@@ -51,6 +51,18 @@ export const pagePort = 9007
 export const assetsMount = '/usr/share/swapsha-assets' // the package's assets
 export const pageRoot = `${assetsMount}/web`
 
+// The client service (3b step B4; D36 item 2, D51, D67): the swap page asks
+// it, not the provider, what is true on the chains. It answers from this
+// install's two nodes, on 127.0.0.1; nginx puts it on the page's address
+// under /chain/, and nowhere else: not on the API interface, which other
+// clients use.
+export const chainServicePort = 9008
+export const chainServicePath = '/chain/'
+export const chainServiceEntry = '/boltz-backend/dist/lib/client/run.js'
+// D30 mainnet: a node whose newest block is older than this has lost the
+// network, as the backend's maxTipAgeMinutes says of both chains
+export const chainServiceMaxTipAgeMinutes = 120
+
 // Lightning Fork (D42), as its package defines it (paulscode/
 // lightning-fork-startos 9936a39): gRPC on host `grpc`, port 10009, LND's own
 // TLS (passthrough, bound once the wallet is open); `public/` on its main

@@ -1,6 +1,8 @@
 import {
   apiPort,
   apiProxyPort,
+  chainServicePath,
+  chainServicePort,
   pagePort,
   pageRoot,
   sidecarApiPort,
@@ -90,6 +92,12 @@ const pageServer = (test: boolean) =>
 ${apiRoutes}
     location /v2/ {
         proxy_pass ${backend};
+    }
+
+    # B4 (D67): the client service, this install's own nodes for the page.
+    # The trailing slash drops the prefix. Only here, not on the API interface.
+    location ${chainServicePath} {
+        proxy_pass http://127.0.0.1:${chainServicePort}/;
     }
 
     location / {
