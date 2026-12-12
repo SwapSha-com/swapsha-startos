@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.13.0:14',
+  version: '3.13.0:15',
   releaseNotes: {
     en_US:
-      'A swap cut off by a restart no longer waits for its timeout: when SwapSha starts and finds a swap that was paid and confirmed but that it never locked, it refuses the swap so the user can refund right away (D65). Before refusing, it looks in its own wallet for a lockup it may already have sent for that swap, and records it if there is one. Test software: not audited.',
+      "The swap page checks more by itself (B3, D66). Before it shows a payment address it checks the swap's two time limits against limits of its own: at least 30 minutes to claim and at most 48 hours until a refund. It always waits for one confirmation of the provider's lockup before it claims, and checks that lockup once more right before; the zero-conf setting is gone. A refused swap now shows its real reason in plain words. Test software: not audited.",
     es_ES:
-      'Un swap interrumpido por un reinicio ya no espera a su tiempo límite: cuando SwapSha arranca y encuentra un swap pagado y confirmado para el que nunca bloqueó, lo rechaza para que el usuario pueda reembolsar de inmediato (D65). Antes de rechazarlo, busca en su propio monedero un bloqueo que quizá ya había enviado para ese swap, y lo registra si existe. Software de prueba: no ha sido auditado.',
+      'La página de swaps comprueba más por sí misma (B3, D66). Antes de mostrar una dirección de pago comprueba los dos límites de tiempo del swap contra límites propios: al menos 30 minutos para cobrar y como máximo 48 horas hasta un reembolso. Siempre espera una confirmación del bloqueo del proveedor antes de cobrar, y vuelve a comprobar ese bloqueo justo antes; el ajuste zero-conf desaparece. Un swap rechazado muestra ahora su motivo real en palabras claras. Software de prueba: no ha sido auditado.',
     de_DE:
-      'Ein durch einen Neustart unterbrochener Swap wartet nicht mehr auf seinen Timeout: Wenn SwapSha startet und einen bezahlten und bestätigten Swap findet, für den es nie gesperrt hat, lehnt es ihn ab, damit der Nutzer sofort rückerstatten kann (D65). Vor dem Ablehnen sucht es in der eigenen Wallet nach einem Lockup, das es für diesen Swap vielleicht schon gesendet hatte, und trägt es ein, falls es eines gibt. Testsoftware: nicht geprüft.',
+      'Die Swap-Seite prüft mehr selbst (B3, D66). Bevor sie eine Zahlungsadresse zeigt, prüft sie die beiden Zeitlimits des Swaps gegen eigene Grenzen: mindestens 30 Minuten zum Beanspruchen und höchstens 48 Stunden bis zu einer Rückerstattung. Sie wartet immer auf eine Bestätigung des Lockups des Anbieters, bevor sie beansprucht, und prüft dieses Lockup unmittelbar davor noch einmal; die Zero-Conf-Einstellung entfällt. Ein abgelehnter Swap zeigt jetzt seinen wirklichen Grund in klaren Worten. Testsoftware: nicht geprüft.',
     pl_PL:
-      'Swap przerwany przez restart nie czeka już na swój limit czasu: gdy SwapSha startuje i znajduje swap opłacony i potwierdzony, dla którego nigdy nie założył blokady, odrzuca go, aby użytkownik mógł od razu odzyskać środki (D65). Przed odrzuceniem szuka we własnym portfelu blokady, którą mógł już wysłać dla tego swapu, i zapisuje ją, jeśli istnieje. Oprogramowanie testowe: nie przeszło audytu.',
+      'Strona swapów sprawdza więcej sama (B3, D66). Zanim pokaże adres płatności, sprawdza dwa limity czasu swapu względem własnych granic: co najmniej 30 minut na odbiór i najwyżej 48 godzin do zwrotu. Zawsze czeka na jedno potwierdzenie blokady dostawcy, zanim odbierze, i tuż przedtem sprawdza tę blokadę jeszcze raz; ustawienie zero-conf znika. Odrzucony swap pokazuje teraz prawdziwy powód prostymi słowami. Oprogramowanie testowe: nie przeszło audytu.',
     fr_FR:
-      "Un swap interrompu par un redémarrage n'attend plus son délai : quand SwapSha démarre et trouve un swap payé et confirmé pour lequel il n'a jamais verrouillé, il le refuse pour que l'utilisateur puisse se faire rembourser tout de suite (D65). Avant de refuser, il cherche dans son propre portefeuille un verrouillage qu'il aurait déjà envoyé pour ce swap, et l'enregistre s'il existe. Logiciel de test : non audité.",
+      "La page de swap vérifie davantage par elle-même (B3, D66). Avant d'afficher une adresse de paiement, elle compare les deux limites de temps du swap à ses propres limites : au moins 30 minutes pour réclamer et au plus 48 heures jusqu'à un remboursement. Elle attend toujours une confirmation du verrouillage du fournisseur avant de réclamer, et revérifie ce verrouillage juste avant ; le réglage zero-conf disparaît. Un swap refusé affiche maintenant sa vraie raison en mots simples. Logiciel de test : non audité.",
   },
   migrations: {
     up: async ({ effects }) => {},
