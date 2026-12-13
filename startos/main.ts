@@ -1,9 +1,17 @@
 import { mkdir, rm } from 'fs/promises'
 import { apiProxyConf } from './apiProxy'
+import { operatorBuild } from './buildKind'
 import { boltzConf, boltzConfTest } from './fileModels/boltz.conf'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
-import { directionFee, mainnetSwapsOpen, operatorTerms, sats } from './operator'
+import { marketRateLine, readMarketRate } from './marketRate'
+import {
+  directionFee,
+  mainnetSwapsOpen,
+  operatorRateInForce,
+  operatorTerms,
+  sats,
+} from './operator'
 import { gatherOverview, overviewAlerts } from './overview'
 import { updateRescueFile } from './rescue'
 import { sdk } from './sdk'
@@ -24,6 +32,7 @@ import {
   lfMacaroonFile,
   lfMount,
   lfPublicSubpath,
+  marketRate,
   nodeRpcHostId,
   nodeRpcPort,
   nodeWalletName,
@@ -45,6 +54,9 @@ import {
   testPgSubpath,
   testRpcLogin,
   testWalletName,
+  torPackageId,
+  torSocksHostId,
+  torSocksPort,
 } from './utils'
 
 // "10.0.3.1:18432" -> host and port
@@ -243,6 +255,24 @@ export const main = sdk.setupMain(async ({ effects }) => {
           .const()
       : null
 
+  // D74: Tor's SOCKS proxy, the only way SwapSha asks xbt.live for the
+  // market price; never a direct request. null while Tor is not installed:
+  // the backend then has no price and makes no new swap, and .const()
+  // restarts main once Tor appears. Test mode has a rate of its own.
+  const torSocks = test
+    ? null
+    : await sdk.host
+        .getBridgeAddress(effects, {
+          packageId: torPackageId,
+          hostId: torSocksHostId,
+          internalPort: torSocksPort,
+        })
+        .const()
+  // D73: the operator's hand-set rate, in the operator's own build only
+  const operatorRate = test
+    ? undefined
+    : operatorRateInForce(operatorBuild, store?.operatorRate)
+
   if (test) {
     await mkdir(sdk.volumes.main.subpath(testPgSubpath), { recursive: true })
     await mkdir(sdk.volumes.main.subpath(testDataSubpath), { recursive: true })
@@ -410,8 +440,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
       {
         base: 'BTC',
         quote: 'SHA256',
-        // SHA-256 coins per BTC; limits in SHA-256 sats (patch 0051)
-        rate: terms.rate,
+        // SHA-256 coins per BTC; limits in SHA-256 sats (patch 0051).
+        // D69: on mainnet the pair has no rate of its own and follows the
+        // market (rates.market below); test mode keeps a rate set by hand
+        ...(test ? { rate: terms.rate } : {}),
         // D43: the fee plus half the spread, each direction; `fee` also
         // covers the Lightning swap types
         fee,
@@ -502,7 +534,19 @@ export const main = sdk.setupMain(async ({ effects }) => {
       cltvDelta: 20,
     },
     routing: { default: 0.0035 },
-    rates: { interval: 1 },
+    // D69, D70, D72, D74 (backend patch 0077): the pair's rate follows
+    // xbt.live's price, asked through Tor. D73: the operator's rate stands
+    // until its time runs out; the backend goes back to the market by itself
+    rates: test
+      ? { interval: 1 }
+      : {
+          interval: 1,
+          market: {
+            ...marketRate,
+            ...(torSocks ? { torSocks } : {}),
+            ...(operatorRate ? { operatorRate } : {}),
+          },
+        },
     sidecar: {
       grpc: { host: '127.0.0.1', port: sidecarGrpcPort },
       ws: { host: '127.0.0.1', port: sidecarWsPort },
@@ -732,6 +776,17 @@ export const main = sdk.setupMain(async ({ effects }) => {
                 }
               }
               const pair = pairs.BTC?.SHA256
+              // D72: without a market price fresh enough to use, new swaps
+              // wait; before the first price the backend lists no pair
+              const market = await readMarketRate()
+              if (market && market.mode !== 'fixed' && !market.newSwaps) {
+                return {
+                  result: 'loading',
+                  message: i18n(
+                    'New swaps wait for a market price: see Market rate',
+                  ),
+                }
+              }
               if (!pair) {
                 return {
                   result: 'failure',
@@ -761,6 +816,40 @@ export const main = sdk.setupMain(async ({ effects }) => {
           },
         },
         requires: ['backend'],
+      })
+      // D69 to D74: where the rate comes from, how old the last price is,
+      // and how the requests through Tor are doing
+      .addHealthCheck('market-rate', {
+        ready: {
+          display: i18n('Market rate'),
+          fn: async () => {
+            const status = await readMarketRate()
+            if (!status) {
+              return {
+                result: 'starting',
+                message: i18n('Waiting for the backend'),
+              }
+            }
+            return marketRateLine(status, !!torSocks)
+          },
+        },
+        requires: ['backend'],
+      })
+      // D73: only the operator's own build shows this
+      .addHealthCheck('operator-build', {
+        ready: {
+          display: operatorBuild ? i18n('Operator build') : null,
+          fn: () =>
+            operatorBuild
+              ? {
+                  result: 'success',
+                  message: i18n(
+                    'This build can set the rate by hand (Set Operator Rate). It is for the operator’s own server only: never publish it.',
+                  ),
+                }
+              : { result: 'disabled', message: null },
+        },
+        requires: [],
       })
       // A3d: blueprint 6.4's alerts, every two minutes. Liquidity is read only
       // while new swaps can be made. The first check runs a second after the

@@ -52,6 +52,12 @@ const shape = z.looseObject({
       mainnetSwaps: z.boolean().optional().catch(undefined),
     })
     .catch({}),
+  // D73: a rate set by hand for a limited time (unix milliseconds), from
+  // Set Operator Rate. Only the operator's own build reads or writes it.
+  operatorRate: z
+    .looseObject({ rate: z.number().positive(), until: z.number().positive() })
+    .optional()
+    .catch(undefined),
 })
 
 export const storeJson = FileHelper.json(

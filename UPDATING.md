@@ -19,3 +19,15 @@ Upstream is [SwapSha-com/swapsha-backend](https://github.com/SwapSha-com/swapsha
 ## The vendored swapsha-core release
 
 `swapsha-backend/package-lock.json` takes `boltz-core` (SwapSha's fork, swapsha-core) from a GitHub release file. The same file is kept in `vendor/`, and the Dockerfile puts it into npm's cache before `npm ci`, which then finds it by the lock file's checksum and does not download it. When the backend moves to another swapsha-core release, put that release's `.tgz` into `vendor/` (its sha512 must match `integrity` in the lock file), remove the old one, and change the file name in the Dockerfile.
+
+## The two builds
+
+`make` builds the package everyone gets. `make operator` builds the operator's own package (README, Two Builds), which can set the rate by hand; it has the same id and version, so it installs over the other and keeps its data.
+
+- The operator's server gets the operator build, by sideload, every time. Installing the other build there takes the two operator actions away; a stored operator rate is then ignored.
+- Before any release step, run `make check-public S9PK=<file>` on the file to be released. It reads the title out of the package and refuses the operator build. Only a file that passes goes to a GitHub release or a registry.
+- `startos/buildKind.ts` and `startos/actions/operatorBuild.ts` are written by `scripts/build-kind.sh` on every build and are not committed. To run `npx tsc` by hand in a fresh clone, run `sh scripts/build-kind.sh 0` first.
+
+## The market rate's source
+
+`startos/utils.ts` holds Tor's package id, host id and port as Start9Labs/tor-startos publishes them (branch `next`, `startos/utils`), and the market rate's numbers. xbt.live's terms (xbt.live/legal/, xbt.live/developers/) ask for the credit "Data: xbt.live" and limit how often an app may ask: check both pages before changing `intervalSeconds`.

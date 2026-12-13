@@ -1,6 +1,7 @@
 import { T } from '@start9labs/start-sdk'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
+import { marketRateLine, MarketRateStatus, readMarketRate } from './marketRate'
 import { mainnetSwapsOpen, operatorTerms, sats } from './operator'
 import { sdk } from './sdk'
 import {
@@ -96,6 +97,9 @@ export type Overview = {
   rate: number
   largest: number
   pair: ChainPair | null
+  // D69 to D74: where the rate comes from and whether there is a price to
+  // make swaps at; null when the backend did not say
+  market: MarketRateStatus | null
   balances: Balances | null
   nodes: Record<ChainSymbol, NodeState>
   swaps: OpenSwap[] | null
@@ -189,6 +193,7 @@ export const gatherOverview = async (
     rate: terms.rate,
     largest: terms.maxSwapAmount,
     pair: null,
+    market: null,
     balances: null,
     nodes: { BTC: {}, SHA256: {} },
     swaps: null,
@@ -215,6 +220,8 @@ export const gatherOverview = async (
       }),
     )
   }
+
+  overview.market = await readMarketRate(5_000)
 
   // Each node's chain, through the same RPC login the backend uses
   const reached: Record<
@@ -412,7 +419,12 @@ const amount = (value: number, symbol: string) =>
     chain: chainName(symbol),
   })
 
-const swapsTurnedDown = (o: Overview) => o.mainnetLock || o.paused
+// D72: with a rate that follows the market, no fresh price means no new swap
+const waitsForPrice = (o: Overview) =>
+  !!o.market && o.market.mode !== 'fixed' && !o.market.newSwaps
+
+const swapsTurnedDown = (o: Overview) =>
+  o.mainnetLock || o.paused || waitsForPrice(o)
 
 // What one swap of each kind takes from SwapSha's side, in that side's sats:
 // the largest swap is in SHA-256 sats, a BTC amount counts at the rate
@@ -675,6 +687,8 @@ export const overviewMarkdown = (o: Overview): string => {
       i18n('mainnet swaps are not allowed (Allow Mainnet Swaps, D57)'),
     )
   if (o.paused) turnedDown.push(i18n('paused by the operator'))
+  if (waitsForPrice(o))
+    turnedDown.push(i18n('no market price fresh enough to use'))
   parts.push(
     turnedDown.length
       ? i18n('**New swaps are turned down:** ${reasons}.', {
@@ -697,6 +711,9 @@ export const overviewMarkdown = (o: Overview): string => {
         )
       : '-',
   )
+  // The Tor proxy is not asked about here: a missing one shows in the
+  // Market rate health check
+  if (o.market) parts.push(marketRateLine(o.market, true).message)
 
   parts.push(`### ${i18n('Liquidity')}`)
   const rows = liquidityRows(o)

@@ -7,3 +7,6 @@ docker-images
 javascript
 ncc-cache
 assets/web/
+# D73: written by the Makefile on every build (scripts/build-kind.sh)
+startos/buildKind.ts
+startos/actions/operatorBuild.ts

@@ -5,6 +5,7 @@ SwapSha is test software for non-custodial swaps between Bitcoin (BTC) and coins
 ## Before you start
 
 - Bitcoin Knots (the BLAKE2b chain) and the Bitcoin Knots SHA256 Companion must be installed and running. Through StartOS tasks, SwapSha asks each node for its own RPC login and the settings it needs (the transaction index on Bitcoin Knots, wallets on the Companion, ZeroMQ on both). A node restarts when its settings change.
+- Tor must be installed and running. SwapSha asks xbt.live for the market price through Tor only, so that site never sees your server's address. Without Tor there is no price, and new swaps wait.
 - Lightning Fork is optional. To see it in Swaps Overview, make a read-only macaroon in Lightning Fork's dashboard and enter it with Connect Lightning Fork. This version asks only for a read-only macaroon, never one that can pay or move funds.
 
 ## Back it up
@@ -15,10 +16,14 @@ At install SwapSha creates `seed.dat`. Its wallets on both nodes and the keys of
 
 The Swap page interface is SwapSha's web page, served by this package with the API on the same address. Open it from one of the interface's LAN or Tor addresses. The page keeps each swap, and the rescue key it asks you to download, in the browser for the address you opened it on: finish a swap on the address you started it on, and keep the rescue key file. In test mode the page is off; it is built for mainnet.
 
+## The rate
+
+The rate between the two coins follows a market price (Data: [xbt.live](https://xbt.live/)). SwapSha asks twice a minute. If it gets no good answer for more than a minute it keeps the last price for up to five minutes; after that new swaps wait until a price arrives, and swaps already made carry on. The **Market rate** health check shows the rate, the market it came from, its age and how the requests are doing. A price on a young market can move fast: set the fee and the spread with that in mind.
+
 ## Actions
 
 - **Swaps Overview**: whether new swaps are open, the terms, liquidity on each chain, the nodes, open swaps and alerts.
-- **Set Rate and Fees**, **Set Limits**, **Pause Swaps**, **Resume Swaps**: the terms new swaps would get.
+- **Set Fees**, **Set Limits**, **Pause Swaps**, **Resume Swaps**: the terms new swaps would get. The rate is not among them: it follows the market price.
 - **Allow Mainnet Swaps**, **Stop Mainnet Swaps**: open or close new chain swaps on mainnet, with real coins, at most 10,000,000 SHA-256 sats each.
 - **Deposit Addresses**: a new receive address in each of SwapSha's wallets, for adding liquidity. Send only coins that exist on their own chain alone; SwapSha checks every coin at its next start.
 - **Connect Lightning Fork**, **Disconnect Lightning Fork**.

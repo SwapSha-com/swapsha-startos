@@ -75,6 +75,26 @@ export const lfMount = '/lightning-fork'
 // The macaroon the operator pastes, written to main for the backend
 export const lfMacaroonFile = 'lightning-fork.macaroon'
 
+// Tor (D74), as its package defines it (Start9Labs/tor-startos, branch next,
+// startos/utils): the SOCKS5 proxy on host `socks`, port 9050, bound without
+// an exported interface, so it is reached on the OS bridge and never the LAN.
+// It is the only way SwapSha asks for the market price.
+export const torPackageId = 'tor'
+export const torSocksHostId = 'socks'
+export const torSocksPort = 9050
+
+// The market rate (D69, D70, D72, D74): the pair follows xbt.live's price,
+// asked twice a minute; a price received within a minute is fresh; when
+// requests fail the last good price stays in use until it is five minutes
+// old, and after that new swaps wait. Mike set the numbers on Dec 13.
+export const marketRate = {
+  pair: 'BTC/SHA256',
+  intervalSeconds: 30,
+  freshSeconds: 60,
+  fallbackSeconds: 300,
+  stampSeconds: 120,
+}
+
 // The operator's terms (A3c; D5, D19, D43) until the Swaps actions set
 // them: the testnet4 values, placeholders to be set with the operator before
 // Phase 5. The rate is SHA-256 coins per BTC; the limits are in SHA-256 sats

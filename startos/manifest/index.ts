@@ -1,9 +1,11 @@
 import { setupManifest } from '@start9labs/start-sdk'
+import { operatorBuild } from '../buildKind'
 import { long, short } from './i18n'
 
 export const manifest = setupManifest({
   id: 'swapsha',
-  title: 'SwapSha',
+  // D73: the operator's own build says so wherever StartOS shows the name
+  title: operatorBuild ? 'SwapSha (operator build)' : 'SwapSha',
   license: 'AGPL-3.0',
   packageRepo: 'https://github.com/SwapSha-com/swapsha-startos',
   upstreamRepo: 'https://github.com/SwapSha-com/swapsha-backend',

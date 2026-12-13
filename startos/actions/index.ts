@@ -11,6 +11,7 @@ import {
   setRate,
   stopMainnetSwaps,
 } from './operator'
+import { operatorRateActions } from './operatorBuild'
 import { depositAddresses } from './deposit'
 import { withdraw } from './withdraw'
 import { swapsOverview } from './overview'
@@ -21,7 +22,7 @@ import {
 } from './rescue'
 import { enterTestMode, leaveTestMode } from './testMode'
 
-export const actions = sdk.Actions.of()
+const shared = sdk.Actions.of()
   .addAction(swapsOverview)
   .addAction(depositAddresses)
   .addAction(withdraw)
@@ -38,3 +39,12 @@ export const actions = sdk.Actions.of()
   .addAction(recoverNodeWallets)
   .addAction(enterTestMode)
   .addAction(leaveTestMode)
+
+// D73: the hand-set rate exists only in the operator's own build
+// (`make operator`). The Makefile writes actions/operatorBuild.ts: in every
+// other build it loads nothing, so the two actions are not in the package.
+export const actions = operatorRateActions
+  ? shared
+      .addAction(operatorRateActions.setOperatorRate)
+      .addAction(operatorRateActions.endOperatorRate)
+  : shared

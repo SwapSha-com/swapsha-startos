@@ -34,3 +34,19 @@ export const directionFee = ({ feePercent, spreadPercent }: OperatorTerms) =>
 
 // 10000000 -> "10,000,000"
 export const sats = (amount: number) => amount.toLocaleString('en-US')
+
+// D73: the hand-set rate, only in the operator's own build and only until
+// its time runs out. Every other build follows the market whatever the store
+// says.
+export const operatorRateInForce = (
+  operatorBuild: boolean,
+  stored?: { rate: number; until: number } | null,
+  now = Date.now(),
+): { rate: number; until: number } | undefined =>
+  operatorBuild && stored && stored.until > now
+    ? { rate: stored.rate, until: stored.until }
+    : undefined
+
+// 1797139201319 -> "2026-12-13 05:20 UTC"
+export const utcTime = (ms: number) =>
+  `${new Date(ms).toISOString().slice(0, 16).replace('T', ' ')} UTC`

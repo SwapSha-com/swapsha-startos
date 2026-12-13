@@ -14,20 +14,10 @@ const { InputSpec, Value } = sdk
 const currentTerms = async () =>
   operatorTerms(await storeJson.read((s) => s.operator).once())
 
-const rateSpec = InputSpec.of({
-  rate: Value.number({
-    name: i18n('Rate'),
-    description: i18n(
-      'How many SHA-256 coins one BTC is worth; 1 is one for one. Swapping BTC, the user gets the amount times the rate; swapping SHA-256, the amount divided by the rate. Fees come off after.',
-    ),
-    required: true,
-    default: 1,
-    min: 0.00000001,
-    max: 100_000_000,
-    step: null,
-    integer: false,
-    units: i18n('SHA-256 per BTC'),
-  }),
+// D69 (Dec 12): the rate is not the operator's to set any more. It follows
+// the market price (xbt.live, through Tor), so this action sets the fee and
+// the spread only. Its id stays `set-rate`.
+const feesSpec = InputSpec.of({
   feePercent: Value.number({
     name: i18n('Fee'),
     description: i18n('What SwapSha keeps on every swap, in both directions.'),
@@ -58,9 +48,9 @@ export const setRate = sdk.Action.withInput(
   'set-rate',
 
   async () => ({
-    name: i18n('Set Rate and Fees'),
+    name: i18n('Set Fees'),
     description: i18n(
-      'Set the rate between BTC and SHA-256, the fee and the spread. SwapSha restarts with them; swaps already made keep the amounts they were made with.',
+      'Set the fee and the spread. The rate is not set here: it follows the market price from xbt.live. SwapSha restarts with them; swaps already made keep the amounts they were made with.',
     ),
     warning: null,
     allowedStatuses: 'any',
@@ -68,18 +58,17 @@ export const setRate = sdk.Action.withInput(
     visibility: 'enabled',
   }),
 
-  rateSpec,
+  feesSpec,
 
   async () => {
-    const { rate, feePercent, spreadPercent } = await currentTerms()
-    return { rate, feePercent, spreadPercent }
+    const { feePercent, spreadPercent } = await currentTerms()
+    return { feePercent, spreadPercent }
   },
 
   async ({ effects, input }) => {
     const stored = await storeJson.read((s) => s.operator).once()
     const operator = {
       ...stored,
-      rate: input.rate,
       feePercent: input.feePercent,
       spreadPercent: input.spreadPercent,
     }
@@ -87,13 +76,10 @@ export const setRate = sdk.Action.withInput(
 
     return {
       version: '1',
-      title: i18n('Rate and fees set'),
+      title: i18n('Fees set'),
       message: i18n(
-        'Rate ${rate} SHA-256 per BTC; each swap pays ${percent}% in both directions. SwapSha restarts with them.',
-        {
-          rate: String(input.rate),
-          percent: String(directionFee(operatorTerms(operator))),
-        },
+        'Each swap pays ${percent}% in both directions. SwapSha restarts with it.',
+        { percent: String(directionFee(operatorTerms(operator))) },
       ),
       result: null,
     }
