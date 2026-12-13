@@ -15,3 +15,7 @@ Upstream is [SwapSha-com/swapsha-backend](https://github.com/SwapSha-com/swapsha
 ## Node
 
 `NODE_VERSION` in `Dockerfile` follows `swapsha-backend/docker/build.py`.
+
+## The vendored swapsha-core release
+
+`swapsha-backend/package-lock.json` takes `boltz-core` (SwapSha's fork, swapsha-core) from a GitHub release file. The same file is kept in `vendor/`, and the Dockerfile puts it into npm's cache before `npm ci`, which then finds it by the lock file's checksum and does not download it. When the backend moves to another swapsha-core release, put that release's `.tgz` into `vendor/` (its sha512 must match `integrity` in the lock file), remove the old one, and change the file name in the Dockerfile.

@@ -45,6 +45,13 @@ COPY swapsha-backend/ .
 ARG SWAPSHA_COMMIT=
 ENV SWAPSHA_COMMIT=${SWAPSHA_COMMIT}
 
+# boltz-core is SwapSha's fork (swapsha-core). package-lock.json takes it
+# from a GitHub release file; the same file is kept in vendor/ and put into
+# npm's cache here, where npm ci finds it by the lock file's checksum. So the
+# build does not depend on that download (on Dec 12 it answered 404).
+COPY vendor/ /tmp/vendor/
+RUN npm cache add /tmp/vendor/boltz-core-5.0.0-swapsha.2.tgz
+
 RUN npm ci
 RUN cargo build --release -p boltzr -p boltzr-cli
 RUN npm run compile:typescript
