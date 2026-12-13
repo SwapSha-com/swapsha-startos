@@ -19,7 +19,7 @@ The Swap page interface is SwapSha's web page, served by this package with the A
 
 - **Swaps Overview**: whether new swaps are open, the terms, liquidity on each chain, the nodes, open swaps and alerts.
 - **Set Rate and Fees**, **Set Limits**, **Pause Swaps**, **Resume Swaps**: the terms new swaps would get.
-- **Allow Mainnet Swaps**, **Stop Mainnet Swaps**: open or close new chain swaps on mainnet, with real coins, at most 200,000 SHA-256 sats each.
+- **Allow Mainnet Swaps**, **Stop Mainnet Swaps**: open or close new chain swaps on mainnet, with real coins, at most 10,000,000 SHA-256 sats each.
 - **Deposit Addresses**: a new receive address in each of SwapSha's wallets, for adding liquidity. Send only coins that exist on their own chain alone; SwapSha checks every coin at its next start.
 - **Connect Lightning Fork**, **Disconnect Lightning Fork**.
 - **Export Rescue Data**: each open swap, SwapSha's lockup in it, and what Rescue Swap would do with it. Works in any state.
