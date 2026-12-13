@@ -12,6 +12,7 @@ import {
   stopMainnetSwaps,
 } from './operator'
 import { depositAddresses } from './deposit'
+import { withdraw } from './withdraw'
 import { swapsOverview } from './overview'
 import {
   exportRescueData,
@@ -23,6 +24,7 @@ import { enterTestMode, leaveTestMode } from './testMode'
 export const actions = sdk.Actions.of()
   .addAction(swapsOverview)
   .addAction(depositAddresses)
+  .addAction(withdraw)
   .addAction(setRate)
   .addAction(setLimits)
   .addAction(pauseSwaps)

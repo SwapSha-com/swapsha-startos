@@ -283,6 +283,18 @@ const dict = {
   'The swap page waits: the ${chain} node is not answering.': 244,
   'The swap page waits: the ${chain} node is not in sync (${problem}).': 245,
   'The swap page reads both chains from your own nodes: BTC at block ${btc}, SHA-256 at block ${sha}.': 246,
+
+  // Withdraw (Dec 12): coins out of the provider wallets
+  Withdraw: 247,
+  "Send coins out of one of SwapSha's two wallets to an address of yours.": 248,
+  'Both chains use the same address format. Send BTC only to a wallet on the BLAKE2b chain, and SHA-256 coins only to a wallet on the SHA-256 chain: sent to a wallet of the other chain, the coins arrive where that wallet does not look. What you take out is no longer there for swaps; Swaps Overview shows what is left.': 249,
+  "Which of SwapSha's two wallets to send from.": 251,
+  'Where the coins go: an address of a wallet on the same chain as the wallet you send from.': 252,
+  'In sats of that wallet. The miner fee comes on top.': 254,
+  'The backend did not send: ${error}': 255,
+  Sent: 256,
+  'Sent ${amount} sats from the ${wallet}. It needs a block to confirm; Swaps Overview shows what is left.': 257,
+  Transaction: 258,
 } as const
 
 /**
