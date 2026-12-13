@@ -4,7 +4,7 @@ import { operatorBuild } from './buildKind'
 import { boltzConf, boltzConfTest } from './fileModels/boltz.conf'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
-import { marketRateLine, readMarketRate } from './marketRate'
+import { marketRateLine, readMarketRate, shortRate } from './marketRate'
 import {
   directionFee,
   mainnetSwapsOpen,
@@ -240,20 +240,28 @@ export const main = sdk.setupMain(async ({ effects }) => {
   // D42: Lightning Fork, once the operator has given SwapSha its Read only
   // macaroon. Its gRPC binding exists only while its wallet is open; the
   // TLS passthrough binding publishes one address, so no ssl filter.
+  //
+  // Dec 13: the address is read once at start and not watched. Watched, every
+  // lock, unlock or restart of Lightning Fork restarted SwapSha, and on
+  // Dec 13 that cut chain swap xtPapZv2Cp7I off between its payment and
+  // SwapSha's lockup (refused by D65, refunded). Chain swaps do not use
+  // Lightning Fork, so it may come and go: the backend and the sidecar keep
+  // trying its address and reconnect by themselves. A Lightning Fork that
+  // was away when SwapSha started, or came back at another address, is taken
+  // up at SwapSha's next start; the Lightning health check says so.
   const lfMacaroon = store?.lightningFork?.macaroon
   // A5 test mode (D46): the Mac's testnet4 stack instead of the StartOS
   // dependencies; mainnet's Lightning Fork stays out of it
   const test = store?.testMode
-  const lfGrpc =
-    lfMacaroon && !test
-      ? await sdk.host
-          .getBridgeAddress(effects, {
-            packageId: 'lightning-fork',
-            hostId: lfGrpcHostId,
-            internalPort: lfGrpcPort,
-          })
-          .const()
-      : null
+  const lfGrpcNow = () =>
+    sdk.host
+      .getBridgeAddress(effects, {
+        packageId: 'lightning-fork',
+        hostId: lfGrpcHostId,
+        internalPort: lfGrpcPort,
+      })
+      .once()
+  const lfGrpc = lfMacaroon && !test ? await lfGrpcNow() : null
 
   // D74: Tor's SOCKS proxy, the only way SwapSha asks xbt.live for the
   // market price; never a direct request. null while Tor is not installed:
@@ -692,6 +700,17 @@ export const main = sdk.setupMain(async ({ effects }) => {
             // Lightning Fork that does not answer takes nothing away from
             // the swaps on offer. StartOS has no warning state for a health
             // check; the neutral one says what is wrong without a failure.
+            // Lightning Fork's address now, against the one SwapSha started
+            // with: SwapSha is not restarted when it changes
+            const lfNow = test ? null : await lfGrpcNow().catch(() => null)
+            if (!test && lfNow && lfNow !== lfGrpc) {
+              return {
+                result: 'disabled',
+                message: i18n(
+                  'Lightning Fork is answering again. SwapSha is not restarted for it, so that no swap is cut off: restart SwapSha while no swap is open and it connects. Chain swaps are not affected; Lightning swaps stay off until Phase 5.',
+                ),
+              }
+            }
             if (!test && !lfGrpc) {
               return {
                 result: 'disabled',
@@ -728,7 +747,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
                 return {
                   result: 'disabled',
                   message: i18n(
-                    'The backend is not connected to Lightning Fork: see the log, and restart SwapSha once Lightning Fork is back with its wallet open. Chain swaps are not affected; Lightning swaps stay off until Phase 5.',
+                    'The backend is not connected to Lightning Fork (is it running, with its wallet open?). It keeps trying and reconnects by itself; SwapSha is not restarted for it. Chain swaps are not affected; Lightning swaps stay off until Phase 5.',
                   ),
                 }
               }
@@ -800,7 +819,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
                 message: i18n(
                   'Rate ${rate} SHA-256 per BTC, fee ${fee}% each way, swaps from ${min} to ${max} SHA-256 sats',
                   {
-                    rate: String(pair.rate),
+                    rate: shortRate(pair.rate),
                     fee: String(pair.fees.percentage),
                     min: sats(pair.limits.minimal),
                     max: sats(pair.limits.maximal),

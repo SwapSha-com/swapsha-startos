@@ -1,7 +1,12 @@
 import { T } from '@start9labs/start-sdk'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
-import { marketRateLine, MarketRateStatus, readMarketRate } from './marketRate'
+import {
+  marketRateLine,
+  MarketRateStatus,
+  readMarketRate,
+  shortRate,
+} from './marketRate'
 import { mainnetSwapsOpen, operatorTerms, sats } from './operator'
 import { sdk } from './sdk'
 import {
@@ -703,7 +708,7 @@ export const overviewMarkdown = (o: Overview): string => {
       ? i18n(
           'Rate ${rate} SHA-256 per BTC, fee ${fee}% each way, swaps from ${min} to ${max} SHA-256 sats',
           {
-            rate: String(o.pair.rate),
+            rate: shortRate(o.pair.rate),
             fee: String(o.pair.fees.percentage),
             min: sats(o.pair.limits.minimal),
             max: sats(o.pair.limits.maximal),

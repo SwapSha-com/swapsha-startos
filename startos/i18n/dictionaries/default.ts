@@ -326,6 +326,10 @@ const dict = {
   'New swaps are paused: no market price from xbt.live for ${age} seconds (${error}). Swaps already made carry on.': 284,
   'New swaps wait for a first market price from xbt.live (${error}).': 285,
   'no market price fresh enough to use': 286,
+
+  // Dec 13: Lightning Fork may come and go without a restart of SwapSha
+  'Lightning Fork is answering again. SwapSha is not restarted for it, so that no swap is cut off: restart SwapSha while no swap is open and it connects. Chain swaps are not affected; Lightning swaps stay off until Phase 5.': 287,
+  'The backend is not connected to Lightning Fork (is it running, with its wallet open?). It keeps trying and reconnects by itself; SwapSha is not restarted for it. Chain swaps are not affected; Lightning swaps stay off until Phase 5.': 288,
 } as const
 
 /**
