@@ -104,6 +104,8 @@ One source gives two packages with the same id (D73):
 
 `startos/apiProxy.ts` holds the nginx config; `main.ts` writes it to `main` (`nginx/api.conf`), mounted read-only at `/etc/nginx/conf.d`. Behind it, PostgreSQL (5432), the backend's API (9001) and gRPC (9000), and the sidecar (9003 to 9005) listen on `127.0.0.1` only.
 
+The swap page's server also hands out `rescue.html`, the offline rescue page (B5 stage 2, D68): one file that builds a refund or a claim from a rescue key and a swap's rescue file, with nobody asked. It comes from `assets/web`, where the web app's `build-rescue.mjs` built and checked it: one file, no call in it that reaches the network, and a policy that makes the browser refuse every request. nginx sends it as a download (`Content-Disposition: attachment`), so it is saved and opened from the user's own disk and never run from the install's address. `make web` checks the copied file again and stops without it.
+
 On mainnet the API turns down every new swap until Phase 5 (D37), so it answers pairs, quotes, fees, node info and status. `GET /v2/nodes` lists Lightning Fork's node ID and the addresses it advertises, as Boltz's API does for every provider.
 
 The backend reaches the nodes through the host bridge, at addresses read with `sdk.host.getBridgeAddress` from their bindings (host id and internal port, from each package's `startos/utils.ts`):

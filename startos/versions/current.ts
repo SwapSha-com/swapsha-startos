@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.13.0:22',
+  version: '3.13.0:23',
   releaseNotes: {
     en_US:
-      'When SwapSha stops, one part of the backend no longer writes the same error line over and over. On Dec 13 that flood, more than four million lines in half a minute, pushed everything else out of the log just when the log was needed. Nothing changes for swaps. Test software: not audited.',
+      "The Swap page now hands out an offline rescue page: one file to save and keep with your rescue key. From the 12 words and a swap's rescue file it builds a refund, or a claim, without this install and without the network; you send the transaction yourself. It is offered on the Rescue tab and where a swap's rescue file is saved. Test software: not audited.",
     es_ES:
-      'Cuando SwapSha se detiene, una parte del backend ya no escribe la misma línea de error una y otra vez. El 13 de diciembre esa avalancha, más de cuatro millones de líneas en medio minuto, expulsó todo lo demás del registro justo cuando hacía falta. Nada cambia para los swaps. Software de prueba: no ha sido auditado.',
+      'La página de swaps ofrece ahora una página de rescate sin conexión: un solo archivo para guardar junto a tu clave de rescate. Con las 12 palabras y el archivo de rescate de un swap construye un reembolso, o un cobro, sin esta instalación y sin red; la transacción la envías tú. Se ofrece en la pestaña Rescue y donde se guarda el archivo de rescate de un swap. Software de prueba: no ha sido auditado.',
     de_DE:
-      'Wenn SwapSha stoppt, schreibt ein Teil des Backends nicht mehr immer wieder dieselbe Fehlerzeile. Am 13. Dezember verdrängte diese Flut, mehr als vier Millionen Zeilen in einer halben Minute, alles andere aus dem Log, gerade als es gebraucht wurde. Für Swaps ändert sich nichts. Testsoftware: nicht geprüft.',
+      'Die Swap-Seite bietet jetzt eine Offline-Rettungsseite an: eine einzelne Datei, die du zusammen mit deinem Rettungsschlüssel aufbewahrst. Aus den 12 Wörtern und der Rettungsdatei eines Swaps baut sie eine Rückerstattung oder einen Claim, ohne diese Installation und ohne Netz; die Transaktion sendest du selbst. Sie wird im Tab Rescue angeboten und dort, wo die Rettungsdatei eines Swaps gespeichert wird. Testsoftware: nicht geprüft.',
     pl_PL:
-      'Gdy SwapSha się zatrzymuje, jedna część backendu nie zapisuje już w kółko tej samej linii błędu. 13 grudnia ta lawina, ponad cztery miliony linii w pół minuty, wypchnęła z dziennika wszystko inne właśnie wtedy, gdy był potrzebny. Dla swapów nic się nie zmienia. Oprogramowanie testowe: nie przeszło audytu.',
+      'Strona swapów oferuje teraz stronę ratunkową offline: jeden plik, który przechowujesz razem z kluczem ratunkowym. Z 12 słów i pliku ratunkowego swapu buduje zwrot albo odbiór środków, bez tej instalacji i bez sieci; transakcję wysyłasz samodzielnie. Jest dostępna w zakładce Rescue oraz tam, gdzie zapisuje się plik ratunkowy swapu. Oprogramowanie testowe: nie przeszło audytu.',
     fr_FR:
-      "Quand SwapSha s'arrête, une partie du backend n'écrit plus sans cesse la même ligne d'erreur. Le 13 décembre, ce flot de plus de quatre millions de lignes en une demi-minute a chassé tout le reste du journal au moment où il était nécessaire. Rien ne change pour les swaps. Logiciel de test : non audité.",
+      "La page de swap propose maintenant une page de secours hors ligne : un seul fichier à conserver avec votre clé de secours. À partir des 12 mots et du fichier de secours d'un swap, elle construit un remboursement, ou une réclamation, sans cette installation et sans réseau ; vous envoyez la transaction vous-même. Elle est proposée dans l'onglet Rescue et là où le fichier de secours d'un swap est enregistré. Logiciel de test : non audité.",
   },
   migrations: {
     up: async ({ effects }) => {},

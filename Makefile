@@ -6,6 +6,10 @@ export SWAPSHA_COMMIT := $(shell git -C swapsha-backend rev-parse --short=8 HEAD
 ifeq ($(wildcard assets/web/index.html),)
 $(warning assets/web/index.html is missing: this build has no swap page. Run make web first.)
 endif
+# B5 stage 2 (D68): the offline rescue page comes with it
+ifeq ($(wildcard assets/web/rescue.html),)
+$(warning assets/web/rescue.html is missing: this build has no offline rescue page. Run make web first.)
+endif
 # D73 (Dec 13): two builds from one source. `make` builds the package
 # everyone gets: the rate follows the market and nothing sets it by hand.
 # `make operator` builds the operator's own package, which adds Set Operator
@@ -62,4 +66,11 @@ web:
 		echo "assets/web names a LAN address: VITE_SWAPSHA_API_URL reached the build"; \
 		exit 1; \
 	fi
+	@# B5 stage 2 (D68): the offline rescue page is checked again as copied:
+	@# one file, nothing in it that reaches the network, policy in place
+	@if [ ! -f assets/web/rescue.html ]; then \
+		echo "assets/web has no rescue.html: the web app did not build the offline rescue page"; \
+		exit 1; \
+	fi
+	node $(WEB_APP)/build-rescue.mjs --check assets/web/rescue.html
 	@echo "Swap page built from swapsha-web-app $$(git -C $(WEB_APP) rev-parse --short=8 HEAD)"

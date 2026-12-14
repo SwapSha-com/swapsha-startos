@@ -111,6 +111,18 @@ ${apiRoutes}
         root ${pageRoot};
         add_header Cache-Control "no-cache" always;
     }
+
+    # B5 stage 2 (D68): the offline rescue page, one file that builds a
+    # refund or a claim from a rescue key and a swap's rescue file. It is
+    # for the user's own disk: always sent as a download, so a rescue key is
+    # never typed into a page that came over the network, and always this
+    # build's own.
+    location = /rescue.html {
+        root ${pageRoot};
+        add_header Cache-Control "no-cache" always;
+        add_header Content-Disposition 'attachment; filename="swapsha-offline-rescue.html"' always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
 }
 `
 

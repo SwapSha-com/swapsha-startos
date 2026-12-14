@@ -16,6 +16,8 @@ At install SwapSha creates `seed.dat`. Its wallets on both nodes and the keys of
 
 The Swap page interface is SwapSha's web page, served by this package with the API on the same address. Open it from one of the interface's LAN or Tor addresses. The page keeps each swap, and the rescue key it asks you to download, in the browser for the address you opened it on: finish a swap on the address you started it on, and keep the rescue key file. In test mode the page is off; it is built for mainnet.
 
+The page also offers the **offline rescue page**, on its Rescue tab and where it has you save a swap's rescue file. It is one file: save it and keep it with your rescue key. If this install is ever gone, open the file in a browser, with the network switched off if you like, and give it your 12 words, the swap's rescue file and the raw lockup transaction. It builds a signed refund of your payment, good from the swap's time limit on, or a claim of the coins the swap owes you. It sends nothing itself: you pass the transaction to a node or a block explorer of that chain.
+
 ## The rate
 
 The rate between the two coins follows a market price (Data: [xbt.live](https://xbt.live/)). SwapSha asks twice a minute. If it gets no good answer for more than a minute it keeps the last price for up to five minutes; after that new swaps wait until a price arrives, and swaps already made carry on. The **Market rate** health check shows the rate, the market it came from, its age and how the requests are doing. A price on a young market can move fast: set the fee and the spread with that in mind.
