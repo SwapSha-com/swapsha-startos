@@ -16,7 +16,9 @@ At install SwapSha creates `seed.dat`. Its wallets on both nodes and the keys of
 
 The Swap page interface is SwapSha's web page, served by this package with the API on the same address. Open it from one of the interface's LAN or Tor addresses. The page keeps each swap, and the rescue key it asks you to download, in the browser for the address you opened it on: finish a swap on the address you started it on, and keep the rescue key file. In test mode the page is off; it is built for mainnet.
 
-The page also offers the **offline rescue page**, on its Rescue tab and where it has you save a swap's rescue file. It is one file: save it and keep it with your rescue key. If this install is ever gone, open the file in a browser, with the network switched off if you like, and give it your 12 words, the swap's rescue file and the raw lockup transaction. It builds a signed refund of your payment, good from the swap's time limit on, or a claim of the coins the swap owes you. It sends nothing itself: you pass the transaction to a node or a block explorer of that chain.
+The page also offers the **offline rescue page**, on its Rescue tab and where it has you save a swap's rescue file. It is one file: save it and keep it with your rescue key. If this install is ever gone, open the file in a browser, with the network switched off if you like. It is a form in six steps: your rescue key (never shown on screen), the swap's rescue file, what to do, the raw lockup transaction, where the coins go, and the signed transaction. It builds a refund of your payment, good from the swap's time limit on, or a claim of the coins the swap owes you. It sends nothing itself: you pass the transaction to a node or a block explorer of that chain.
+
+Paying with Spamcoin that came out of an exchange will likely be turned down: before SwapSha locks its coins it checks that the coin paid with cannot be spent again on the other chain, within a budget (200 transactions of history), and an exchange's coins usually go past it. The swap page says so before paying. A swap turned down this way is refunded on the page, or with the offline rescue page after its time limit.
 
 ## The rate
 
