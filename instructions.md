@@ -18,6 +18,8 @@ The Swap page interface is SwapSha's web page, served by this package with the A
 
 The page also offers the **offline rescue page**, on its Rescue tab and where it has you save a swap's rescue file. It is one file: save it and keep it with your rescue key. If this install is ever gone, open the file in a browser, with the network switched off if you like. It is a form in six steps: your rescue key (never shown on screen), the swap's rescue file, what to do, the raw lockup transaction, where the coins go, and the signed transaction. It builds a refund of your payment, good from the swap's time limit on, or a claim of the coins the swap owes you. It sends nothing itself: you pass the transaction to a node or a block explorer of that chain.
 
+While this install is there, the Rescue tab has the same form with this install's own nodes at hand: **Rescue with a swap's rescue file**. It finds the swap's lockup on your node, says whether the chain has reached the block the transaction needs, and sends it through your node. The provider is not asked, so it also works for a swap the provider no longer knows.
+
 Paying with Spamcoin that came out of an exchange will likely be turned down: before SwapSha locks its coins it checks that the coin paid with cannot be spent again on the other chain, within a budget (200 transactions of history), and an exchange's coins usually go past it. The swap page says so before paying. A swap turned down this way is refunded on the page, or with the offline rescue page after its time limit.
 
 ## The rate

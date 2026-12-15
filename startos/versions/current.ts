@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.13.0:24',
+  version: '3.13.0:25',
   releaseNotes: {
     en_US:
-      'The offline rescue page is now a form in six steps, one on screen at a time, and it no longer puts a rescue key on the screen: download it again from the Rescue tab. The swap page now warns that Spamcoin which came out of an exchange will likely be turned down, since its history is too long to check before the provider locks. Test software: not audited.',
+      "The Rescue tab has a new form, \"Rescue with a swap's rescue file\": with your rescue key and a swap's rescue file it builds a refund or a claim, and this install's own two nodes find the lockup and send the transaction. The provider is not asked. The offline rescue page now has SwapSha's own look. Test software: not audited.",
     es_ES:
-      'La página de rescate sin conexión es ahora un formulario de seis pasos, uno en pantalla cada vez, y ya no muestra la clave de rescate: descárgala de nuevo desde la pestaña Rescue. La página de swaps avisa ahora de que el Spamcoin que salió de un exchange probablemente será rechazado, porque su historial es demasiado largo para comprobarlo antes de que el proveedor bloquee. Software de prueba: no ha sido auditado.',
+      "La pestaña Rescue tiene un formulario nuevo, «Rescue with a swap's rescue file»: con tu clave de rescate y el archivo de rescate de un swap construye un reembolso o un cobro, y los dos nodos de esta instalación encuentran el bloqueo y envían la transacción. No se consulta al proveedor. La página de rescate sin conexión tiene ahora el aspecto propio de SwapSha. Software de prueba: no ha sido auditado.",
     de_DE:
-      'Die Offline-Rettungsseite ist jetzt ein Formular in sechs Schritten, jeweils einer auf dem Bildschirm, und zeigt den Rettungsschlüssel nicht mehr an: lade sie im Tab Rescue erneut herunter. Die Swap-Seite warnt jetzt, dass Spamcoin aus einer Börse wahrscheinlich abgelehnt wird, weil seine Vorgeschichte zu lang ist, um sie zu prüfen, bevor der Anbieter sperrt. Testsoftware: nicht geprüft.',
+      "Der Tab Rescue hat ein neues Formular, „Rescue with a swap's rescue file“: aus deinem Rettungsschlüssel und der Rettungsdatei eines Swaps baut es eine Rückerstattung oder einen Claim, und die beiden eigenen Nodes dieser Installation finden das Lockup und senden die Transaktion. Der Anbieter wird nicht gefragt. Die Offline-Rettungsseite hat jetzt das Aussehen von SwapSha. Testsoftware: nicht geprüft.",
     pl_PL:
-      'Strona ratunkowa offline jest teraz formularzem w sześciu krokach, po jednym na ekranie, i nie pokazuje już klucza ratunkowego: pobierz ją ponownie z zakładki Rescue. Strona swapów ostrzega teraz, że Spamcoin pochodzący z giełdy zostanie prawdopodobnie odrzucony, bo jego historia jest zbyt długa, by ją sprawdzić, zanim dostawca zablokuje środki. Oprogramowanie testowe: nie przeszło audytu.',
+      "Zakładka Rescue ma nowy formularz „Rescue with a swap's rescue file”: z klucza ratunkowego i pliku ratunkowego swapu buduje zwrot albo odbiór środków, a dwa własne węzły tej instalacji znajdują blokadę i wysyłają transakcję. Dostawca nie jest o nic pytany. Strona ratunkowa offline ma teraz wygląd SwapSha. Oprogramowanie testowe: nie przeszło audytu.",
     fr_FR:
-      "La page de secours hors ligne est maintenant un formulaire en six étapes, une seule à l'écran à la fois, et elle n'affiche plus la clé de secours : téléchargez-la de nouveau depuis l'onglet Rescue. La page de swap avertit désormais que le Spamcoin sorti d'une plateforme d'échange sera probablement refusé, son historique étant trop long à vérifier avant que le fournisseur ne verrouille. Logiciel de test : non audité.",
+      "L'onglet Rescue a un nouveau formulaire, « Rescue with a swap's rescue file » : avec votre clé de secours et le fichier de secours d'un swap, il construit un remboursement ou une réclamation, et les deux nœuds de cette installation trouvent le verrouillage et envoient la transaction. Le fournisseur n'est pas sollicité. La page de secours hors ligne a désormais l'apparence de SwapSha. Logiciel de test : non audité.",
   },
   migrations: {
     up: async ({ effects }) => {},
