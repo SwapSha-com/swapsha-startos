@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.13.0:26',
+  version: '3.13.0:27',
   releaseNotes: {
     en_US:
-      'The rescue form learned from its first claim on mainnet. It warns when few blocks are left before the provider can take its coins back, starts a claim at a faster fee rate, explains in plain words when a node turns a transaction down, and offers a second send for the same coins only as a raise of the fee. Test software: not audited.',
+      "New: Check my Spamcoin. Before you make a swap paid with Spamcoin, the page can run the provider's replay check on the coins at your address, so you know beforehand whether the swap would be turned down. For coins that fail, such as most Spamcoin from an exchange, it gives the steps that make them pass. Test software: not audited.",
     es_ES:
-      'El formulario de rescate aprendió de su primer cobro en la red principal. Avisa cuando quedan pocos bloques antes de que el proveedor pueda recuperar sus monedas, empieza un cobro con una comisión más rápida, explica con palabras sencillas cuando un nodo rechaza una transacción y solo ofrece un segundo envío de las mismas monedas como aumento de la comisión. Software de prueba: no ha sido auditado.',
+      'Nuevo: Comprobar mi Spamcoin. Antes de crear un intercambio pagado con Spamcoin, la página puede ejecutar la comprobación de repetición del proveedor sobre las monedas de tu dirección, para que sepas de antemano si el intercambio sería rechazado. Para las monedas que no pasan, como la mayoría de Spamcoin procedente de un exchange, indica los pasos para que pasen. Software de prueba: no ha sido auditado.',
     de_DE:
-      'Das Rettungsformular hat aus seinem ersten Claim im Mainnet gelernt. Es warnt, wenn nur noch wenige Blöcke bleiben, bevor der Anbieter seine Coins zurückholen kann, beginnt einen Claim mit einer schnelleren Gebührenrate, erklärt in einfachen Worten, wenn ein Node eine Transaktion ablehnt, und bietet ein zweites Senden für dieselben Coins nur als Gebührenerhöhung an. Testsoftware: nicht geprüft.',
+      'Neu: Meine Spamcoin prüfen. Bevor du einen mit Spamcoin bezahlten Swap erstellst, kann die Seite die Replay-Prüfung des Anbieters auf die Coins an deiner Adresse anwenden, damit du vorher weißt, ob der Swap abgelehnt würde. Für Coins, die durchfallen, etwa die meisten Spamcoin von einer Börse, nennt sie die Schritte, mit denen sie bestehen. Testsoftware: nicht geprüft.',
     pl_PL:
-      'Formularz ratunkowy wyciągnął wnioski z pierwszego odbioru środków w sieci głównej. Ostrzega, gdy zostało niewiele bloków, zanim dostawca będzie mógł odzyskać swoje monety, zaczyna odbiór od szybszej stawki opłaty, prostymi słowami wyjaśnia, gdy węzeł odrzuca transakcję, i proponuje drugie wysłanie dla tych samych monet tylko jako podniesienie opłaty. Oprogramowanie testowe: nie przeszło audytu.',
+      'Nowość: Sprawdź moje Spamcoin. Zanim utworzysz wymianę opłacaną w Spamcoin, strona może uruchomić kontrolę powtórzeń dostawcy na monetach z twojego adresu, abyś z góry wiedział, czy wymiana zostałaby odrzucona. Dla monet, które nie przechodzą, jak większość Spamcoin z giełdy, podaje kroki, po których przejdą. Oprogramowanie testowe: nie przeszło audytu.',
     fr_FR:
-      'Le formulaire de secours a tiré les leçons de sa première réclamation sur le réseau principal. Il avertit quand il reste peu de blocs avant que le fournisseur puisse reprendre ses pièces, commence une réclamation avec des frais plus rapides, explique simplement pourquoi un nœud refuse une transaction, et ne propose un second envoi pour les mêmes pièces que pour augmenter les frais. Logiciel de test : non audité.',
+      "Nouveau : Vérifier mes Spamcoin. Avant de créer un échange payé en Spamcoin, la page peut lancer la vérification de rejeu du fournisseur sur les pièces de votre adresse, pour que vous sachiez à l'avance si l'échange serait refusé. Pour les pièces qui échouent, comme la plupart des Spamcoin venant d'une plateforme d'échange, elle donne les étapes pour qu'elles passent. Logiciel de test : non audité.",
   },
   migrations: {
     up: async ({ effects }) => {},

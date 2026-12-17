@@ -25,9 +25,11 @@ include node_modules/@start9labs/start-sdk/s9pk.mk
 # The operator's own build: swapsha_OPERATOR-DO-NOT-PUBLISH_x86_64.s9pk,
 # titled "SwapSha (operator build)". The files are set back afterwards, so
 # the next plain `make` builds the package everyone gets from scratch.
+# $(MAKE) is quoted: with Xcode on a drive whose name has a space, make's
+# own path has one too (seen Dec 16: "make: /Volumes/Finch: No such file").
 .PHONY: operator
 operator:
-	@$(MAKE) --no-print-directory OPERATOR_BUILD=1 VARIANT=$(OPERATOR_VARIANT) x86
+	@"$(MAKE)" --no-print-directory OPERATOR_BUILD=1 VARIANT=$(OPERATOR_VARIANT) x86
 	@sh scripts/build-kind.sh 0
 	@echo "This is the operator build. Sideload it on your own server only; never add it to a registry."
 
