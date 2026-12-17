@@ -1,4 +1,12 @@
 ARCHES := x86
+# With Xcode on a drive whose name has a space ("Finch Apps"), make's own
+# path has a space too, and every recipe that runs $(MAKE) breaks on it, the
+# SDK's s9pk.mk included (Dec 16 and 17: "make: /Volumes/Finch: No such file
+# or directory"). Then make is called by its name, found on the PATH.
+ifneq ($(word 2,$(MAKE)),)
+MAKE := make
+endif
+
 # The backend submodule's commit, read by the image build
 # (startos/manifest/index.ts, buildArgs) and shown in the backend's version
 export SWAPSHA_COMMIT := $(shell git -C swapsha-backend rev-parse --short=8 HEAD 2>/dev/null)
@@ -25,11 +33,9 @@ include node_modules/@start9labs/start-sdk/s9pk.mk
 # The operator's own build: swapsha_OPERATOR-DO-NOT-PUBLISH_x86_64.s9pk,
 # titled "SwapSha (operator build)". The files are set back afterwards, so
 # the next plain `make` builds the package everyone gets from scratch.
-# $(MAKE) is quoted: with Xcode on a drive whose name has a space, make's
-# own path has one too (seen Dec 16: "make: /Volumes/Finch: No such file").
 .PHONY: operator
 operator:
-	@"$(MAKE)" --no-print-directory OPERATOR_BUILD=1 VARIANT=$(OPERATOR_VARIANT) x86
+	@$(MAKE) --no-print-directory OPERATOR_BUILD=1 VARIANT=$(OPERATOR_VARIANT) x86
 	@sh scripts/build-kind.sh 0
 	@echo "This is the operator build. Sideload it on your own server only; never add it to a registry."
 
