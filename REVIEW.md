@@ -1,6 +1,6 @@
 # Reviewing SwapSha
 
-SwapSha is test software. Nobody outside the project has reviewed it yet. This page is for someone willing to: it says where the code that moves coins is, what each part has to guarantee, and what has and has not been tested. A review of one section is as welcome as a review of all of it.
+SwapSha is test software. It has had one outside review so far (see Reviews so far, below), of the code as it stood on one day. This page is for someone willing to look further: it says where the code that moves coins is, what each part has to guarantee, and what has and has not been tested. A review of one section is as welcome as a review of all of it.
 
 Send findings to <finchly6819@swapsha.com>, or open an issue on the repository concerned. For anything that could lose coins, write by e-mail first.
 
@@ -63,11 +63,27 @@ What to check: the key derivation, that a claim cannot be built for the wrong co
 ### 5. Time limits and fees
 
 - `swapsha-backend/lib/blake2b/ChainPace.ts` and the claim watching in `lib/swap/ClaimWatcher.ts`: the provider's claim has to confirm before the user's refund opens.
-- A known tight spot: on a Spamcoin to Bitcoin swap the provider's own lockup expires about ten blocks after it is made. A user's claim has to confirm before that.
+- The provider's own lockup lasts 18 blocks, and the provider locks only with at least 8 of them left. A user's claim has to confirm before that lockup expires; the page and the rescue page refuse to claim with too few blocks left.
+- The user's leg is sized to outlast the provider's even when the BLAKE2b chain runs ten times faster or slower than usual (`blocksToOutlastSwing`), and no swap starts or locks while either chain's recent pace is outside its bounds (`chainPaceReason`). Both limits are still block heights; a time-based lock is an open design question.
 
 ### 6. The price
 
 `swapsha-backend/lib/blake2b/MarketRate.ts`, `TorHttp.ts`: the rate follows a market price asked for through Tor; without a fresh one, no new swaps are made.
+
+## Reviews so far
+
+**December 18, 2026.** A volunteer read the changes in all four repositories against their fork points and wrote offline proofs of concept, among them every kind of spend built with `swapsha-core` and checked with the Knots node's own script verification under both chains' rules. No critical finding. Confirmed: every BLAKE2b spend SwapSha signs carries `SIGHASH_UNIFIED` and is invalid under SHA-256 rules. Found: one high, four medium and ten low.
+
+| Finding   | What                                                                                                      | State                                                                                     |
+| --------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| H1        | Time limits as fixed block counts: a swing of BLAKE2b hashrate could let a user refund and still claim    | Mitigated: swing-sized limits and a pace guard. A time-based lock is open                 |
+| M4        | Claim windows as short as 2 or 3 blocks                                                                   | Fixed: larger minimums, refusals near the limit, two confirmations on BLAKE2b in the page |
+| M2        | Swaps without an amount checked against the provider's own lockup                                         | Fixed: such swaps are refused                                                             |
+| M1        | The provider's lockup alone sets the fee of the user's claim; the secret is given before the claim is out | Open                                                                                      |
+| M3        | The "unified signature means unique" rule reads a byte pattern                                            | Open                                                                                      |
+| L1 to L10 | Hardening                                                                                                 | Open                                                                                      |
+
+Until M1 and M3 are fixed, SwapSha is meant to be used only against a provider you trust to run this code unchanged.
 
 ## What has been tested
 
@@ -77,7 +93,7 @@ What to check: the key derivation, that a claim cannot be built for the wrong co
 
 ## What has not
 
-- No review by anyone who did not write it.
+- A review of everything: the one so far did not cover the package, the price code, the Rust tests or behaviour under load.
 - The Lightning swap types, which stay off.
 - A provider that acts against its users on purpose, beyond what the page's own checks cover.
 - Many users at once.

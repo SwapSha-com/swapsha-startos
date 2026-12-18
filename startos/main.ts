@@ -469,7 +469,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
           sellFee: fee, // BTC to SHA-256
         },
         timeoutDelta: {
-          chain: 120,
+          // Review finding M4 (Dec 18): SwapSha's own leg of a chain swap,
+          // 18 blocks (was 12), so that a user has room to claim after
+          // SwapSha locked with at least 8 of them left
+          chain: 180,
           reverse: 360,
           swapMinimal: 120,
           swapMaximal: 240,
@@ -509,6 +512,13 @@ export const main = sdk.setupMain(async ({ effects }) => {
               fastMinutesPerBlock: 3,
               slowMinutesPerBlock: 20,
               maxTipAgeMinutes: 120,
+              // Review finding H1 (Dec 18): this chain's hashrate is small
+              // enough for someone to make it run ten times faster or
+              // slower for the length of a swap. The user's leg of a chain
+              // swap is sized to outlast SwapSha's even then: 360 BTC
+              // blocks, or 450 SHA-256 blocks, for SwapSha's 18.
+              swingFastMinutesPerBlock: 1,
+              swingSlowMinutesPerBlock: 100,
             },
             blake2b: true,
             preferredWallet: 'core',
