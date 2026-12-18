@@ -699,7 +699,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
               return {
                 result: 'disabled',
                 message: i18n(
-                  'Not connected: chain swaps only. Run Connect Lightning Fork to check the node (D42).',
+                  'Not connected: chain swaps only. Run Connect Lightning Fork to check the node.',
                 ),
               }
             }
@@ -714,7 +714,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
               return {
                 result: 'disabled',
                 message: i18n(
-                  'Lightning Fork is answering again. SwapSha is not restarted for it, so that no swap is cut off: restart SwapSha while no swap is open and it connects. Chain swaps are not affected; Lightning swaps stay off until Phase 5.',
+                  'Lightning Fork is answering again. SwapSha is not restarted for it, so that no swap is cut off: restart SwapSha while no swap is open and it connects. Chain swaps are not affected; Lightning swaps are not part of this version.',
                 ),
               }
             }
@@ -722,7 +722,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
               return {
                 result: 'disabled',
                 message: i18n(
-                  'Lightning Fork is not answering (is it installed, running, with its wallet open?). Chain swaps are not affected; Lightning swaps stay off until Phase 5.',
+                  'Lightning Fork is not answering (is it installed, running, with its wallet open?). Chain swaps are not affected; Lightning swaps are not part of this version.',
                 ),
               }
             }
@@ -745,7 +745,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
                         { host: test.host, key: `${key.slice(0, 10)}...` },
                       )
                     : i18n(
-                        'Connected to Lightning Fork (node ${key}) with the read-only macaroon. Lightning swaps stay off until Phase 5.',
+                        'Connected to Lightning Fork (node ${key}) with the read-only macaroon. Lightning swaps are not part of this version.',
                         { key: `${key.slice(0, 10)}...` },
                       ),
                 }
@@ -754,7 +754,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
                 return {
                   result: 'disabled',
                   message: i18n(
-                    'The backend is not connected to Lightning Fork (is it running, with its wallet open?). It keeps trying and reconnects by itself; SwapSha is not restarted for it. Chain swaps are not affected; Lightning swaps stay off until Phase 5.',
+                    'The backend is not connected to Lightning Fork (is it running, with its wallet open?). It keeps trying and reconnects by itself; SwapSha is not restarted for it. Chain swaps are not affected; Lightning swaps are not part of this version.',
                   ),
                 }
               }

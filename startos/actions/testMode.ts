@@ -27,7 +27,7 @@ const inputSpec = InputSpec.of({
   lndMacaroon: Value.text({
     name: i18n('Provider node macaroon'),
     description: i18n(
-      "To test Lightning: the testnet4 provider node's swapsha.macaroon (D31), in hex or base64. Leave empty for chain swaps only.",
+      "To test Lightning: the testnet4 provider node's swapsha.macaroon, in hex or base64. Leave empty for chain swaps only.",
     ),
     required: false,
     default: null,

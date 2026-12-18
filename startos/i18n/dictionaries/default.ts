@@ -24,20 +24,20 @@ const dict = {
   'Read only macaroon': 13,
   "From Lightning Fork's dashboard: the Read only macaroon, in hex or base64. SwapSha refuses any macaroon that can do more than read.": 14,
   'Connect Lightning Fork': 15,
-  "Give SwapSha Lightning Fork's Read only macaroon, so the backend can check the node. Lightning swaps stay off until Phase 5.": 16,
+  "Give SwapSha Lightning Fork's Read only macaroon, so the backend can check the node. Lightning swaps are not part of this version.": 16,
   Lightning: 17,
   'This is not an LND macaroon: ${reason}': 18,
-  'This macaroon can do more than read (${grants}). Until Phase 5 SwapSha takes only the Read only macaroon (D42).': 19,
+  'This macaroon can do more than read (${grants}). This version of SwapSha takes only the Read only macaroon.': 19,
   'Lightning Fork connected': 20,
   'SwapSha restarts with the read-only macaroon. Its log shows the Lightning checks.': 21,
   'Disconnect Lightning Fork': 22,
   'Remove the macaroon. SwapSha restarts without Lightning, with chain swaps only.': 23,
   'Lightning Fork disconnected': 24,
   'SwapSha restarts without Lightning.': 25,
-  'Lightning on the BLAKE2b chain. SwapSha connects with its Read only macaroon to check the node; Lightning swaps stay off until Phase 5.': 26,
-  'Not connected: chain swaps only. Run Connect Lightning Fork to check the node (D42).': 27,
+  'Lightning on the BLAKE2b chain. SwapSha connects with its Read only macaroon to check the node; Lightning swaps are not part of this version.': 26,
+  'Not connected: chain swaps only. Run Connect Lightning Fork to check the node.': 27,
   "Waiting for Lightning Fork's gRPC: installed, running, with its wallet open": 28,
-  'Connected to Lightning Fork (node ${key}) with the read-only macaroon. Lightning swaps stay off until Phase 5.': 29,
+  'Connected to Lightning Fork (node ${key}) with the read-only macaroon. Lightning swaps are not part of this version.': 29,
   'The backend did not connect to Lightning Fork: see the log': 30,
   'Waiting for the backend': 31,
 
@@ -57,7 +57,7 @@ const dict = {
   Fee: 42,
   'What SwapSha keeps on every swap, in both directions.': 43,
   Spread: 44,
-  'The gap between the buy and the sell price. Each direction pays half of it on top of the fee (D43).': 45,
+  'The gap between the buy and the sell price. Each direction pays half of it on top of the fee.': 45,
   'Rate and fees set': 46,
   'Rate ${rate} SHA-256 per BTC; each swap pays ${percent}% in both directions. SwapSha restarts with them.': 47,
   'Set Limits': 48,
@@ -106,7 +106,7 @@ const dict = {
   'Submarine swap': 89,
   'Reverse swap': 90,
   '${from} to ${to}': 91,
-  'mainnet swaps are not allowed (Allow Mainnet Swaps, D57)': 92,
+  'mainnet swaps are not allowed (Allow Mainnet Swaps)': 92,
   'paused by the operator': 93,
   '**New swaps are turned down:** ${reasons}.': 94,
   '**New swaps are open.**': 95,
@@ -150,7 +150,7 @@ const dict = {
   "The Mac's IP address on your LAN, where the testnet4 nodes run with their lan option, for example 192.168.1.23.": 131,
   'An IP address or host name, without a port': 132,
   'Provider node macaroon': 133,
-  "To test Lightning: the testnet4 provider node's swapsha.macaroon (D31), in hex or base64. Leave empty for chain swaps only.": 134,
+  "To test Lightning: the testnet4 provider node's swapsha.macaroon, in hex or base64. Leave empty for chain swaps only.": 134,
   'Provider node TLS certificate': 135,
   "To test Lightning: the provider node's tls.cert, the whole PEM text. Leave empty for chain swaps only.": 136,
   'Enter Test Mode': 137,
@@ -234,23 +234,23 @@ const dict = {
 
   // D57: Allow and Stop Mainnet Swaps
   'Allow Mainnet Swaps': 209,
-  'Let new chain swaps in on mainnet, with real coins, at most ${max} SHA-256 sats each (D57). Lightning swap types stay off. SwapSha restarts.': 210,
+  'Let new chain swaps in on mainnet, with real coins, at most ${max} SHA-256 sats each. Lightning swap types stay off. SwapSha restarts.': 210,
   'Real coins. SwapSha is test software and has not been audited. Swap only amounts you can afford to lose.': 211,
   'Leave test mode first.': 212,
-  'Set the largest swap to at most ${max} SHA-256 sats first, with Set Limits (D57).': 213,
+  'Set the largest swap to at most ${max} SHA-256 sats first, with Set Limits.': 213,
   'Mainnet swaps allowed': 214,
   'SwapSha restarts with new chain swaps open on mainnet, up to ${max} SHA-256 sats each. Stop Mainnet Swaps turns them off again.': 215,
   'Stop Mainnet Swaps': 216,
   'Turn down new swaps on mainnet again. Swaps already made carry on to their claim or refund. SwapSha restarts.': 217,
   'Mainnet swaps stopped': 218,
   'New swaps on mainnet are turned down. Swaps already made carry on.': 219,
-  'While mainnet swaps are allowed, the largest swap can be at most ${max} SHA-256 sats (D57).': 220,
+  'While mainnet swaps are allowed, the largest swap can be at most ${max} SHA-256 sats.': 220,
   'The backend is running. Mainnet chain swaps are open, up to ${max} SHA-256 sats each.': 221,
 
   // D57: Deposit Addresses
   'Deposit Addresses': 222,
   "A new receive address in each of SwapSha's two wallets, for adding liquidity.": 223,
-  'Send only coins that exist on their own chain alone (D26). At its next start SwapSha checks every coin in both wallets and refuses to start while one also exists on the other chain.': 224,
+  'Send only coins that exist on their own chain alone. At its next start SwapSha checks every coin in both wallets and refuses to start while one also exists on the other chain.': 224,
   'New addresses each time. Restart SwapSha after the coins confirm, so the D26 check runs before any swap; Allow Mainnet Swaps restarts it too. Swaps Overview shows the balances.': 225,
   'BTC wallet (BLAKE2b chain)': 226,
   'SHA-256 wallet': 227,
@@ -261,8 +261,8 @@ const dict = {
 
   // D60: SwapSha's claims, watched until they confirm
   "SwapSha's claims": 230,
-  "SwapSha's ${chain} claim of swap ${id} was lost: another spend of the user's lockup confirmed instead (D60). See the logs.": 231,
-  "SwapSha's ${chain} claim of swap ${id} is still unconfirmed at ${rate} sat/vB, ${blocks} blocks before the user's refund opens (D60). SwapSha raises its fee every block; the logs show each raise.": 232,
+  "SwapSha's ${chain} claim of swap ${id} was lost: another spend of the user's lockup confirmed instead. See the logs.": 231,
+  "SwapSha's ${chain} claim of swap ${id} is still unconfirmed at ${rate} sat/vB, ${blocks} blocks before the user's refund opens. SwapSha raises its fee every block; the logs show each raise.": 232,
   "SwapSha's claims waiting to confirm (${count})": 233,
   Claim: 234,
   'Fee raises': 235,
@@ -271,8 +271,8 @@ const dict = {
   '${rate} sat/vB': 238,
 
   // L2: Lightning Fork not answering on mainnet, where Lightning swaps are off
-  'Lightning Fork is not answering (is it installed, running, with its wallet open?). Chain swaps are not affected; Lightning swaps stay off until Phase 5.': 239,
-  'The backend is not connected to Lightning Fork: see the log, and restart SwapSha once Lightning Fork is back with its wallet open. Chain swaps are not affected; Lightning swaps stay off until Phase 5.': 240,
+  'Lightning Fork is not answering (is it installed, running, with its wallet open?). Chain swaps are not affected; Lightning swaps are not part of this version.': 239,
+  'The backend is not connected to Lightning Fork: see the log, and restart SwapSha once Lightning Fork is back with its wallet open. Chain swaps are not affected; Lightning swaps are not part of this version.': 240,
 
   // L3: a REPLAY_FLAGGED swap the user has refunded
   "The user's lockup has been spent since: refunded.": 241,
@@ -328,8 +328,8 @@ const dict = {
   'no market price fresh enough to use': 286,
 
   // Dec 13: Lightning Fork may come and go without a restart of SwapSha
-  'Lightning Fork is answering again. SwapSha is not restarted for it, so that no swap is cut off: restart SwapSha while no swap is open and it connects. Chain swaps are not affected; Lightning swaps stay off until Phase 5.': 287,
-  'The backend is not connected to Lightning Fork (is it running, with its wallet open?). It keeps trying and reconnects by itself; SwapSha is not restarted for it. Chain swaps are not affected; Lightning swaps stay off until Phase 5.': 288,
+  'Lightning Fork is answering again. SwapSha is not restarted for it, so that no swap is cut off: restart SwapSha while no swap is open and it connects. Chain swaps are not affected; Lightning swaps are not part of this version.': 287,
+  'The backend is not connected to Lightning Fork (is it running, with its wallet open?). It keeps trying and reconnects by itself; SwapSha is not restarted for it. Chain swaps are not affected; Lightning swaps are not part of this version.': 288,
   // Dec 18: the limit of SwapSha's own lockup of a chain swap, in Swaps Overview
   "SwapSha's own lockup expires": 289,
   // Dec 18: Pause Price Requests, the operator build's test of D72

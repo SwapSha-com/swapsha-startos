@@ -26,7 +26,7 @@ export const connectLightningFork = sdk.Action.withInput(
   async ({ effects }) => ({
     name: i18n('Connect Lightning Fork'),
     description: i18n(
-      "Give SwapSha Lightning Fork's Read only macaroon, so the backend can check the node. Lightning swaps stay off until Phase 5.",
+      "Give SwapSha Lightning Fork's Read only macaroon, so the backend can check the node. Lightning swaps are not part of this version.",
     ),
     warning: null,
     allowedStatuses: 'any',
@@ -54,7 +54,7 @@ export const connectLightningFork = sdk.Action.withInput(
     if (extra.length > 0) {
       throw new Error(
         i18n(
-          'This macaroon can do more than read (${grants}). Until Phase 5 SwapSha takes only the Read only macaroon (D42).',
+          'This macaroon can do more than read (${grants}). This version of SwapSha takes only the Read only macaroon.',
           { grants: extra.join(', ') },
         ),
       )

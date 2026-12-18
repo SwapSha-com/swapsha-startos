@@ -17,7 +17,7 @@ export const depositAddresses = sdk.Action.withoutInput(
       "A new receive address in each of SwapSha's two wallets, for adding liquidity.",
     ),
     warning: i18n(
-      'Send only coins that exist on their own chain alone (D26). At its next start SwapSha checks every coin in both wallets and refuses to start while one also exists on the other chain.',
+      'Send only coins that exist on their own chain alone. At its next start SwapSha checks every coin in both wallets and refuses to start while one also exists on the other chain.',
     ),
     allowedStatuses: 'only-running',
     group: i18n('Swaps'),

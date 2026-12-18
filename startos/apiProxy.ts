@@ -86,7 +86,7 @@ const pageServer = (test: boolean) =>
     : `server {
     listen ${pagePort};
     server_tokens off;
-    # No access log, as on the API (D36)
+    # No access log, as on the API
     access_log off;
 
 ${apiRoutes}
@@ -94,7 +94,7 @@ ${apiRoutes}
         proxy_pass ${backend};
     }
 
-    # B4 (D67): the client service, this install's own nodes for the page.
+    # B4: the client service, this install's own nodes for the page.
     # The trailing slash drops the prefix. Only here, not on the API interface.
     location ${chainServicePath} {
         proxy_pass http://127.0.0.1:${chainServicePort}/;
@@ -112,7 +112,7 @@ ${apiRoutes}
         add_header Cache-Control "no-cache" always;
     }
 
-    # B5 stage 2 (D68): the offline rescue page, one file that builds a
+    # B5 stage 2: the offline rescue page, one file that builds a
     # refund or a claim from a rescue key and a swap's rescue file. It is
     # for the user's own disk: always sent as a download, so a rescue key is
     # never typed into a page that came over the network, and always this
@@ -133,7 +133,7 @@ server {
     listen ${apiProxyPort};
     server_tokens off;
     # No access log: it would keep each user's address beside the swap IDs
-    # they look up (D36). Errors still go to the log.
+    # they look up. Errors still go to the log.
     access_log off;
 
     add_header 'Access-Control-Allow-Origin' '*' always;

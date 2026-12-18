@@ -13,7 +13,7 @@ export type RpcNode = (typeof rpcNodes)[number]
 // internal ports and host ids are the stable contract; the bridge ports are
 // read at runtime with sdk.host.getBridgeAddress.
 export const nodeRpcHostId = 'rpc'
-export const nodeRpcPort = 8332 // on the Companion: its btc-rpc-proxy (D38)
+export const nodeRpcPort = 8332 // on the Companion: its btc-rpc-proxy
 export const nodeZmqHostId = 'zmq'
 export const nodeZmqBlockPort = 28332
 export const nodeZmqTxPort = 28333

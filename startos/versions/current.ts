@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.13.0:30',
+  version: '3.13.0:31',
   releaseNotes: {
     en_US:
-      'While SwapSha makes no new swaps, the swap page says so at the top of every page and on the swap button, with the reason: no fresh market price, or swaps turned off or paused by the operator. A refused swap is explained in plain words. Swaps already made are not affected. Test software: not audited.',
+      "The dashboard's wording is cleaned up: project shorthand is gone from health checks, actions and alerts. The Instructions page gains two sections, on looking after SwapSha and on what to do when something goes wrong. Test software: not audited.",
     es_ES:
-      'Mientras SwapSha no crea intercambios nuevos, la página lo indica en la parte superior de todas las páginas y en el botón de intercambio, con el motivo: no hay un precio de mercado reciente, o el operador ha desactivado o pausado los intercambios. Un intercambio rechazado se explica con palabras sencillas. Los intercambios ya creados no se ven afectados. Software de prueba: no ha sido auditado.',
+      'Se ha limpiado la redacción del panel: las comprobaciones de estado, las acciones y los avisos ya no usan abreviaturas internas del proyecto. La página de instrucciones tiene dos secciones nuevas: cómo cuidar de SwapSha y qué hacer cuando algo va mal. Software de prueba: no ha sido auditado.',
     de_DE:
-      'Solange SwapSha keine neuen Swaps erstellt, sagt die Swap-Seite das oben auf jeder Seite und auf dem Swap-Knopf, mit dem Grund: kein frischer Marktpreis, oder Swaps wurden vom Betreiber abgeschaltet oder pausiert. Ein abgelehnter Swap wird in einfachen Worten erklärt. Bereits erstellte Swaps sind nicht betroffen. Testsoftware: nicht geprüft.',
+      'Die Texte des Dashboards sind bereinigt: Statusprüfungen, Aktionen und Warnungen enthalten keine projektinternen Kürzel mehr. Die Anleitungsseite hat zwei neue Abschnitte: wie man SwapSha betreut und was zu tun ist, wenn etwas schiefgeht. Testsoftware: nicht geprüft.',
     pl_PL:
-      'Gdy SwapSha nie tworzy nowych wymian, strona informuje o tym u góry każdej strony i na przycisku wymiany, podając powód: brak świeżej ceny rynkowej albo wymiany wyłączone lub wstrzymane przez operatora. Odrzucona wymiana jest wyjaśniana prostymi słowami. Utworzone już wymiany nie są tym objęte. Oprogramowanie testowe: nie przeszło audytu.',
+      'Uporządkowano teksty panelu: kontrole stanu, akcje i alerty nie zawierają już wewnętrznych skrótów projektu. Strona instrukcji ma dwie nowe sekcje: jak dbać o SwapSha i co robić, gdy coś pójdzie nie tak. Oprogramowanie testowe: nie przeszło audytu.',
     fr_FR:
-      "Tant que SwapSha ne crée pas de nouveaux swaps, la page l'indique en haut de chaque page et sur le bouton de swap, avec la raison : pas de prix de marché récent, ou swaps désactivés ou suspendus par l'opérateur. Un swap refusé est expliqué simplement. Les swaps déjà créés ne sont pas concernés. Logiciel de test : non audité.",
+      "Les textes du tableau de bord sont nettoyés : les contrôles d'état, les actions et les alertes n'emploient plus d'abréviations internes au projet. La page d'instructions gagne deux sections : comment veiller sur SwapSha et que faire quand quelque chose ne va pas. Logiciel de test : non audité.",
   },
   migrations: {
     up: async ({ effects }) => {},

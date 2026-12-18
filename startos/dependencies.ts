@@ -163,7 +163,7 @@ const companion = sdk.Dependency.required('knots-prerdts', {
 // its public/ folder (tls.cert), never the macaroons beside it.
 const lightningFork = sdk.Dependency.optional('lightning-fork', {
   description: i18n(
-    'Lightning on the BLAKE2b chain. SwapSha connects with its Read only macaroon to check the node; Lightning swaps stay off until Phase 5.',
+    'Lightning on the BLAKE2b chain. SwapSha connects with its Read only macaroon to check the node; Lightning swaps are not part of this version.',
   ),
   metadata: { title: 'Lightning Fork', icon: 'dep-icons/lightning-fork.png' },
   versionRange: '>=0.21.6-beta.23:0',

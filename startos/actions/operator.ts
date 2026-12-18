@@ -32,7 +32,7 @@ const feesSpec = InputSpec.of({
   spreadPercent: Value.number({
     name: i18n('Spread'),
     description: i18n(
-      'The gap between the buy and the sell price. Each direction pays half of it on top of the fee (D43).',
+      'The gap between the buy and the sell price. Each direction pays half of it on top of the fee.',
     ),
     required: true,
     default: 0,
@@ -147,7 +147,7 @@ export const setLimits = sdk.Action.withInput(
     if (stored?.mainnetSwaps && input.maxSwapAmount > mainnetMaxSwapAmount) {
       throw new Error(
         i18n(
-          'While mainnet swaps are allowed, the largest swap can be at most ${max} SHA-256 sats (D57).',
+          'While mainnet swaps are allowed, the largest swap can be at most ${max} SHA-256 sats.',
           { max: sats(mainnetMaxSwapAmount) },
         ),
       )
@@ -254,7 +254,7 @@ export const allowMainnetSwaps = sdk.Action.withoutInput(
   async ({ effects }) => ({
     name: i18n('Allow Mainnet Swaps'),
     description: i18n(
-      'Let new chain swaps in on mainnet, with real coins, at most ${max} SHA-256 sats each (D57). Lightning swap types stay off. SwapSha restarts.',
+      'Let new chain swaps in on mainnet, with real coins, at most ${max} SHA-256 sats each. Lightning swap types stay off. SwapSha restarts.',
       { max: sats(mainnetMaxSwapAmount) },
     ),
     warning: i18n(
@@ -276,7 +276,7 @@ export const allowMainnetSwaps = sdk.Action.withoutInput(
     if ((await currentTerms()).maxSwapAmount > mainnetMaxSwapAmount) {
       throw new Error(
         i18n(
-          'Set the largest swap to at most ${max} SHA-256 sats first, with Set Limits (D57).',
+          'Set the largest swap to at most ${max} SHA-256 sats first, with Set Limits.',
           { max: sats(mainnetMaxSwapAmount) },
         ),
       )

@@ -547,7 +547,7 @@ export const overviewAlerts = (o: Overview): string[] => {
     if (claim.status === 'replaced') {
       alerts.push(
         i18n(
-          "SwapSha's ${chain} claim of swap ${id} was lost: another spend of the user's lockup confirmed instead (D60). See the logs.",
+          "SwapSha's ${chain} claim of swap ${id} was lost: another spend of the user's lockup confirmed instead. See the logs.",
           { chain: chainName(claim.symbol), id: claim.id },
         ),
       )
@@ -557,7 +557,7 @@ export const overviewAlerts = (o: Overview): string[] => {
     if (height !== undefined && claim.timeout - height <= claimAlertBlocks) {
       alerts.push(
         i18n(
-          "SwapSha's ${chain} claim of swap ${id} is still unconfirmed at ${rate} sat/vB, ${blocks} blocks before the user's refund opens (D60). SwapSha raises its fee every block; the logs show each raise.",
+          "SwapSha's ${chain} claim of swap ${id} is still unconfirmed at ${rate} sat/vB, ${blocks} blocks before the user's refund opens. SwapSha raises its fee every block; the logs show each raise.",
           {
             chain: chainName(claim.symbol),
             id: claim.id,
@@ -696,9 +696,7 @@ export const overviewMarkdown = (o: Overview): string => {
 
   const turnedDown: string[] = []
   if (o.mainnetLock)
-    turnedDown.push(
-      i18n('mainnet swaps are not allowed (Allow Mainnet Swaps, D57)'),
-    )
+    turnedDown.push(i18n('mainnet swaps are not allowed (Allow Mainnet Swaps)'))
   if (o.paused) turnedDown.push(i18n('paused by the operator'))
   if (waitsForPrice(o))
     turnedDown.push(i18n('no market price fresh enough to use'))
