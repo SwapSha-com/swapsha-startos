@@ -289,6 +289,7 @@ export default {
     286: 'no hay un precio de mercado lo bastante reciente',
     287: 'Lightning Fork vuelve a responder. SwapSha no se reinicia por ello, para no cortar ningún swap: reinicia SwapSha cuando no haya ningún swap abierto y se conectará. Los swaps en cadena no se ven afectados; los swaps Lightning siguen desactivados hasta la Fase 5.',
     288: 'El backend no está conectado a Lightning Fork (¿está en marcha, con su cartera abierta?). Sigue intentándolo y se reconecta por sí solo; SwapSha no se reinicia por ello. Los swaps en cadena no se ven afectados; los swaps Lightning siguen desactivados hasta la Fase 5.',
+    289: 'Vence el bloqueo propio de SwapSha',
   },
   de_DE: {
     0: 'Starte SwapSha!',
@@ -578,6 +579,7 @@ export default {
     286: 'kein ausreichend frischer Marktpreis',
     287: 'Lightning Fork antwortet wieder. SwapSha wird dafür nicht neu gestartet, damit kein Swap unterbrochen wird: Starte SwapSha neu, wenn kein Swap offen ist, dann verbindet es sich. Chain-Swaps sind nicht betroffen; Lightning-Swaps bleiben bis Phase 5 aus.',
     288: 'Das Backend ist nicht mit Lightning Fork verbunden (läuft es, mit geöffnetem Wallet?). Es versucht es weiter und verbindet sich von selbst wieder; SwapSha wird dafür nicht neu gestartet. Chain-Swaps sind nicht betroffen; Lightning-Swaps bleiben bis Phase 5 aus.',
+    289: 'Der eigene Lockup von SwapSha läuft ab',
   },
   pl_PL: {
     0: 'Uruchamianie SwapSha!',
@@ -867,6 +869,7 @@ export default {
     286: 'brak wystarczająco świeżej ceny rynkowej',
     287: 'Lightning Fork znów odpowiada. SwapSha nie jest z tego powodu uruchamiana ponownie, aby nie przerwać żadnego swapu: uruchom SwapSha ponownie, gdy żaden swap nie jest otwarty, a połączy się. Swapy on-chain nie są dotknięte; swapy Lightning pozostają wyłączone do Fazy 5.',
     288: 'Backend nie jest połączony z Lightning Fork (czy działa, z otwartym portfelem?). Próbuje dalej i połączy się samoczynnie; SwapSha nie jest z tego powodu uruchamiana ponownie. Swapy on-chain nie są dotknięte; swapy Lightning pozostają wyłączone do Fazy 5.',
+    289: 'Własna blokada SwapSha wygasa',
   },
   fr_FR: {
     0: 'Démarrage de SwapSha !',
@@ -1156,5 +1159,6 @@ export default {
     286: 'pas de prix de marché assez récent',
     287: "Lightning Fork répond de nouveau. SwapSha n'est pas redémarré pour cela, afin de ne couper aucun swap : redémarrez SwapSha quand aucun swap n'est ouvert et il se connectera. Les swaps on-chain ne sont pas affectés ; les swaps Lightning restent désactivés jusqu'à la Phase 5.",
     288: "Le backend n'est pas connecté à Lightning Fork (tourne-t-il, avec son portefeuille ouvert ?). Il réessaie et se reconnecte de lui-même ; SwapSha n'est pas redémarré pour cela. Les swaps on-chain ne sont pas affectés ; les swaps Lightning restent désactivés jusqu'à la Phase 5.",
+    289: 'Le verrouillage propre à SwapSha expire',
   },
 } satisfies Record<string, LangDict>

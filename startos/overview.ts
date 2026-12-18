@@ -652,6 +652,8 @@ const swapRow = (o: Overview, swap: OpenSwap) => {
     swap.type === 'chain'
       ? swap.data.find((d) => d.symbol === from)
       : swap.data[0]
+  const own =
+    swap.type === 'chain' ? swap.data.find((d) => d.symbol === to) : undefined
   const stated = swap.reason ? `${swap.status}: ${swap.reason}` : swap.status
   const status = swap.lockupSpent
     ? `${stated} ${i18n("The user's lockup has been spent since: refunded.")}`
@@ -665,6 +667,12 @@ const swapRow = (o: Overview, swap: OpenSwap) => {
     status.replace(/\|/g, '/'),
     data ? amount(data.expected, chain) : '',
     data ? expiry(o, chain, data.timeout) : '',
+    // Dec 17 (swap LHXFxxvEMBQu): on a chain swap SwapSha's own lockup has
+    // a limit of its own on the other chain, and it is the nearer one:
+    // about 10 BTC blocks against the user's 89 SHA-256 blocks that
+    // evening. From that block on SwapSha takes its lockup back, so it is
+    // the time an operator has for a restore, and a user for a claim.
+    own ? expiry(o, to, own.timeout) : '',
   ]
 }
 
@@ -782,6 +790,7 @@ export const overviewMarkdown = (o: Overview): string => {
           i18n('Status'),
           i18n('Amount'),
           i18n('Expires'),
+          i18n("SwapSha's own lockup expires"),
         ],
         swaps.slice(0, shownSwaps).map((s) => swapRow(o, s)),
       ),

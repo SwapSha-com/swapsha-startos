@@ -330,6 +330,8 @@ const dict = {
   // Dec 13: Lightning Fork may come and go without a restart of SwapSha
   'Lightning Fork is answering again. SwapSha is not restarted for it, so that no swap is cut off: restart SwapSha while no swap is open and it connects. Chain swaps are not affected; Lightning swaps stay off until Phase 5.': 287,
   'The backend is not connected to Lightning Fork (is it running, with its wallet open?). It keeps trying and reconnects by itself; SwapSha is not restarted for it. Chain swaps are not affected; Lightning swaps stay off until Phase 5.': 288,
+  // Dec 18: the limit of SwapSha's own lockup of a chain swap, in Swaps Overview
+  "SwapSha's own lockup expires": 289,
 } as const
 
 /**
