@@ -38,6 +38,39 @@ The rate between the two coins follows a market price (Data: [xbt.live](https://
 - **Recover Node Wallets**: for a SwapSha wallet on a node that was lost and made again empty from `seed.dat`. SwapSha restarts and finds the wallet's coins from the BLAKE2b fork block.
 - **Enter Test Mode**, **Leave Test Mode**: for development, against testnet4 nodes on another computer on your network.
 
+## Looking after it
+
+SwapSha does not send messages. What it has to tell you is on its dashboard: look at the **health checks** once a day while swaps are open to others, and at **Swaps Overview** whenever a check is not green.
+
+- **Alerts** lists what needs your eye: a swap turned down as replayable, a node that is behind or not answering, a claim of SwapSha's that has not confirmed, a wallet too low for the largest swap.
+- **Market rate** and **Swaps** say whether new swaps are being made, and why not.
+- **Own nodes** says whether the swap page can read both chains.
+- **Rescue file** says how many swaps are open.
+
+Before anything that restarts SwapSha (an update, a change of fees or limits, a restore): run **Pause Swaps**, wait until Swaps Overview shows no open swaps, then go ahead, and run **Resume Swaps** after. A swap that is paid while SwapSha restarts may be turned down; the user then takes the payment back with the refund.
+
+Make a StartOS backup of SwapSha often, and always before an update. A backup knows only the swaps made before it.
+
+## When something goes wrong
+
+In the cases below nothing has to be done in a hurry: a swap either completes, or each side takes its own coins back after its time limit. The limits are in Swaps Overview, per open swap: **Expires** is the user's, **SwapSha's own lockup expires** is yours and is the nearer one.
+
+**A node is behind or not answering.** The swap page stops and waits, and SwapSha cannot see payments or claim on that chain. Get the node running and in sync again. SwapSha picks up where it was: it claims what it is owed, and takes back its own lockups whose limit has passed. Nothing is done by hand. If the node will be down for long, run Pause Swaps so no new swap starts.
+
+**A swap is turned down as replayable (REPLAY_FLAGGED).** SwapSha did not lock its coins, because the coin the user paid with could be spent again on the other chain, or has too long a history to check. Nothing is lost on either side. The user takes the payment back with the refund on the swap page, and can use **Check my Spamcoin** there before trying again. The alert stays until the swap expires. There is nothing for you to do.
+
+**A wallet runs low.** Swaps Overview shows, per wallet, whether it covers the largest swap. When SwapSha cannot pay its side of a swap it does not lock, and the user takes the payment back. To stop that from happening: lower the largest swap with Set Limits to what both wallets cover, or run Pause Swaps, then add coins through Deposit Addresses. Send only coins that exist on their own chain alone: SwapSha sets aside any coin of its own that it cannot prove.
+
+**The price is not updating.** After five minutes without a good price, new swaps pause by themselves and the swap page shows a red bar; swaps already made carry on. They come back by themselves with the next good price. Check that Tor is running. The Market rate health check gives the last error.
+
+**A claim of SwapSha's has not confirmed.** SwapSha raises its fee with every block and the alert says how many blocks are left before the user could refund. Nothing is done by hand; the logs show each raise. If the alert says the claim was lost, keep the logs and do not restart SwapSha before you have read them.
+
+**SwapSha cannot run, and a swap is open.** Export Rescue Data lists each open swap and what can be done with it. With SwapSha stopped, **Rescue Swap** takes back SwapSha's own lockup once its limit has passed, or claims a user's lockup whose secret SwapSha already knows. SwapSha adopts the rescue when it starts again.
+
+**The server or its disk is lost.** Install SwapSha again and restore your latest StartOS backup. It brings back `seed.dat`, the database and the settings, and SwapSha goes on with the swaps that were open when the backup was made (tested with a swap open across an uninstall and a restore). Swaps made after that backup are not in it: their users still have their rescue key and rescue file and take their payments back after the time limit. If a wallet on a node came back empty, run Recover Node Wallets.
+
+**A user says a swap is stuck.** Find the swap in Swaps Overview by its ID; the status says where it stands. On the user's side everything needed is on the swap page: the swap's own page while the browser still knows it, the Rescue tab with the rescue key otherwise, and the offline rescue page if this install cannot be reached. A user who claims has to do it before **SwapSha's own lockup expires**; after that the way out is the refund, once **Expires** has passed.
+
 ## If SwapSha does not start
 
 If the log says a wallet "does not match seed.dat", a wallet named `swapsha` on that node was made from a different seed, for example by an earlier install removed without a backup. SwapSha will not use a wallet it cannot recover from its own seed. Restore the backup that holds the earlier `seed.dat`, or unload and rename that wallet on the node.
