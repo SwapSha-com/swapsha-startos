@@ -332,6 +332,12 @@ const dict = {
   'The backend is not connected to Lightning Fork (is it running, with its wallet open?). It keeps trying and reconnects by itself; SwapSha is not restarted for it. Chain swaps are not affected; Lightning swaps stay off until Phase 5.': 288,
   // Dec 18: the limit of SwapSha's own lockup of a chain swap, in Swaps Overview
   "SwapSha's own lockup expires": 289,
+  // Dec 18: Pause Price Requests, the operator build's test of D72
+  'How long no price is asked for. New swaps pause once the last price is five minutes old, so 10 minutes shows about five minutes of pause.': 290,
+  'Pause Price Requests': 291,
+  'Operator build only, for a test. For some minutes SwapSha asks for no market price, as if the price source were down: after five minutes new swaps pause and the swap page shows its alert, and when the time is up everything comes back by itself. SwapSha does not restart, and swaps already made carry on.': 292,
+  'Price requests paused': 293,
+  'No market price is asked for until ${until}. New swaps pause once the last price is five minutes old, and come back by themselves after that time.': 294,
 } as const
 
 /**

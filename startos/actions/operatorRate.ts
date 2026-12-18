@@ -1,7 +1,9 @@
+import { writeFile } from 'fs/promises'
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { utcTime } from '../operator'
 import { sdk } from '../sdk'
+import { pricePauseFile } from '../utils'
 
 const { InputSpec, Value } = sdk
 
@@ -103,6 +105,65 @@ export const endOperatorRate = sdk.Action.withoutInput(
       version: '1',
       title: i18n('Operator rate ended'),
       message: i18n('SwapSha restarts and follows the market rate again.'),
+      result: null,
+    }
+  },
+)
+
+// Dec 18 (a test of D72 on a running server): for some minutes the backend
+// asks xbt.live for no price, as if the source or Tor were down. The last
+// price stays in use until it is five minutes old; then new swaps pause,
+// the Market rate health check and the swap page say so, and when the time
+// is up the next request brings everything back. Nothing restarts: the
+// backend reads this file before every request.
+const pausePriceSpec = InputSpec.of({
+  minutes: Value.number({
+    name: i18n('Minutes'),
+    description: i18n(
+      'How long no price is asked for. New swaps pause once the last price is five minutes old, so 10 minutes shows about five minutes of pause.',
+    ),
+    required: true,
+    default: 10,
+    min: 6,
+    max: 30,
+    step: null,
+    integer: true,
+    units: i18n('minutes'),
+  }),
+})
+
+export const pausePriceRequests = sdk.Action.withInput(
+  'pause-price-requests',
+
+  async () => ({
+    name: i18n('Pause Price Requests'),
+    description: i18n(
+      'Operator build only, for a test. For some minutes SwapSha asks for no market price, as if the price source were down: after five minutes new swaps pause and the swap page shows its alert, and when the time is up everything comes back by itself. SwapSha does not restart, and swaps already made carry on.',
+    ),
+    warning: null,
+    allowedStatuses: 'any',
+    group: i18n('Swaps'),
+    visibility: 'enabled',
+  }),
+
+  pausePriceSpec,
+
+  async () => ({ minutes: 10 }),
+
+  async ({ input }) => {
+    const until = Date.now() + input.minutes * 60_000
+    await writeFile(
+      sdk.volumes.main.subpath(pricePauseFile),
+      JSON.stringify({ until }) + '\n',
+    )
+
+    return {
+      version: '1',
+      title: i18n('Price requests paused'),
+      message: i18n(
+        'No market price is asked for until ${until}. New swaps pause once the last price is five minutes old, and come back by themselves after that time.',
+        { until: utcTime(until) },
+      ),
       result: null,
     }
   },

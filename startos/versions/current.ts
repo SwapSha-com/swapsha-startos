@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.13.0:28',
+  version: '3.13.0:29',
   releaseNotes: {
     en_US:
-      "Swaps Overview now shows when SwapSha's own lockup of a chain swap expires, which is the nearer limit. Libraries with known flaws are updated in the backend. On the Check my Spamcoin page, the steps no longer ask for a coin that passes when one is already at the address. Test software: not audited.",
+      'The swap page now shows a clear alert across the top of every page while the market price is not updating and new swaps are paused. Swaps already made are not affected. Test software: not audited.',
     es_ES:
-      'El resumen de intercambios muestra ahora cuándo vence el bloqueo propio de SwapSha en un intercambio entre cadenas, que es el límite más cercano. Se han actualizado en el backend bibliotecas con fallos conocidos. En la página Comprobar mi Spamcoin, los pasos ya no piden una moneda que pase cuando ya hay una en la dirección. Software de prueba: no ha sido auditado.',
+      'La página de intercambio muestra ahora un aviso claro en la parte superior de todas las páginas mientras el precio de mercado no se actualiza y los intercambios nuevos están en pausa. Los intercambios ya creados no se ven afectados. Software de prueba: no ha sido auditado.',
     de_DE:
-      'Die Swap-Übersicht zeigt jetzt, wann der eigene Lockup von SwapSha bei einem Chain-Swap abläuft; das ist die nähere Frist. Im Backend wurden Bibliotheken mit bekannten Schwachstellen aktualisiert. Auf der Seite Meine Spamcoin prüfen verlangen die Schritte keine bestehende Coin mehr, wenn bereits eine an der Adresse liegt. Testsoftware: nicht geprüft.',
+      'Die Swap-Seite zeigt jetzt oben auf jeder Seite einen deutlichen Hinweis, solange der Marktpreis nicht aktualisiert wird und neue Swaps pausieren. Bereits erstellte Swaps sind nicht betroffen. Testsoftware: nicht geprüft.',
     pl_PL:
-      'Przegląd wymian pokazuje teraz, kiedy wygasa własna blokada SwapSha w wymianie między łańcuchami; to bliższy termin. W backendzie zaktualizowano biblioteki ze znanymi błędami. Na stronie Sprawdź moje Spamcoin kroki nie proszą już o monetę, która przechodzi, gdy taka jest już pod adresem. Oprogramowanie testowe: nie przeszło audytu.',
+      'Strona wymiany pokazuje teraz wyraźne ostrzeżenie u góry każdej strony, gdy cena rynkowa nie jest aktualizowana, a nowe wymiany są wstrzymane. Utworzone już wymiany nie są tym objęte. Oprogramowanie testowe: nie przeszło audytu.',
     fr_FR:
-      "L'aperçu des swaps indique maintenant quand expire le verrouillage propre à SwapSha dans un swap entre chaînes, qui est la limite la plus proche. Des bibliothèques aux failles connues sont mises à jour dans le backend. Sur la page Vérifier mes Spamcoin, les étapes ne demandent plus une pièce qui passe quand il y en a déjà une à l'adresse. Logiciel de test : non audité.",
+      "La page de swap affiche maintenant une alerte claire en haut de chaque page tant que le prix de marché n'est pas mis à jour et que les nouveaux swaps sont suspendus. Les swaps déjà créés ne sont pas concernés. Logiciel de test : non audité.",
   },
   migrations: {
     up: async ({ effects }) => {},

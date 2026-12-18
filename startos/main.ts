@@ -47,6 +47,7 @@ import {
   sidecarGrpcPort,
   sidecarWsPort,
   testDataSubpath,
+  pricePauseFile,
   testLndCertFile,
   testLndMacaroonFile,
   testLndPort,
@@ -553,6 +554,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
             ...marketRate,
             ...(torSocks ? { torSocks } : {}),
             ...(operatorRate ? { operatorRate } : {}),
+            // Dec 18: only the operator's build can pause the price
+            // requests (a test of D72); the build everyone gets names no
+            // file, so nothing on the volume can pause it
+            ...(operatorBuild
+              ? { pauseFile: `${dataDir}/${pricePauseFile}` }
+              : {}),
           },
         },
     sidecar: {

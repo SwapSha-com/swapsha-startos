@@ -47,4 +47,5 @@ export const actions = operatorRateActions
   ? shared
       .addAction(operatorRateActions.setOperatorRate)
       .addAction(operatorRateActions.endOperatorRate)
+      .addAction(operatorRateActions.pausePriceRequests)
   : shared

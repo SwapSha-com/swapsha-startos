@@ -132,6 +132,9 @@ export const testLndPort = 10021 // the provider node, "prov"
 // and the D40 check refuses a wallet of that name with other keys
 export const testWalletName = 'swapsha-start9'
 export const testDataSubpath = 'testnet4' // on main, mounted at /data
+// Dec 18: written by the operator build's Pause Price Requests, read by the
+// backend before every price request (rates.market.pauseFile)
+export const pricePauseFile = 'price-pause.json' // on main
 export const testPgSubpath = 'testnet4-postgres' // on main, for PostgreSQL
 export const testLndCertFile = 'lnd.cert' // in testDataSubpath
 export const testLndMacaroonFile = 'lnd.macaroon' // in testDataSubpath
