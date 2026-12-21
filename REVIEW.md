@@ -2,7 +2,7 @@
 
 SwapSha is test software. It has had one outside review so far (see Reviews so far, below), of the code as it stood on one day. This page is for someone willing to look further: it says where the code that moves coins is, what each part has to guarantee, and what has and has not been tested. A review of one section is as welcome as a review of all of it.
 
-Send findings to <finchly6819@swapsha.com>, or open an issue on the repository concerned. For anything that could lose coins, write by e-mail first.
+Send findings in private: use the "Report a vulnerability" button on the Security tab of the repository concerned, or write to <finchly6819@swapsha.com>. Please do not open a public issue or pull request for anything that could lose coins: a diff shows where the hole is. Other findings are welcome as issues.
 
 ## What SwapSha is
 
