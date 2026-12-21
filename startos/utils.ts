@@ -86,7 +86,7 @@ export const torSocksPort = 9050
 // The market rate (D69, D70, D72, D74): the pair follows xbt.live's price,
 // asked twice a minute; a price received within a minute is fresh; when
 // requests fail the last good price stays in use until it is five minutes
-// old, and after that new swaps wait. Mike set the numbers on Dec 13.
+// old, and after that new swaps wait. The operator set the numbers on Dec 13.
 export const marketRate = {
   pair: 'BTC/SHA256',
   intervalSeconds: 30,
@@ -101,8 +101,8 @@ export const marketRate = {
 // for both directions, a BTC amount counting at the rate (patch 0051).
 // D57 (Dec 8), amended Dec 12: the largest swap the operator can set while
 // mainnet swaps are allowed. It was 200,000 SHA-256 sats until the
-// independent review (blueprint section 8); Mike lifted that on Dec 12 to
-// test larger swaps on his own node before the review. What remains is the
+// independent review (blueprint section 8); the operator lifted that on Dec 12
+// to test larger swaps on his own node before the review. What remains is the
 // backend's own ceiling per coin (maxSwapAmount of both currencies in
 // main.ts), so the two cannot disagree. Allow Mainnet Swaps refuses a larger
 // limit, and Set Limits refuses one while they are allowed.

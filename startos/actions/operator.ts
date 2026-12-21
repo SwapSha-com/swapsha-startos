@@ -236,10 +236,10 @@ export const resumeSwaps = sdk.Action.withoutInput(
   },
 )
 
-// D57 (Dec 8): live testing on mainnet with small amounts, on Mike's node.
-// Allow Mainnet Swaps sets SWAPSHA_ALLOW_MAINNET for the backend (main.ts),
-// for chain swaps only and while the largest swap is within the D57 cap;
-// Stop Mainnet Swaps turns new mainnet swaps down again.
+// D57 (Dec 8): live testing on mainnet with small amounts, on the operator's
+// node. Allow Mainnet Swaps sets SWAPSHA_ALLOW_MAINNET for the backend
+// (main.ts), for chain swaps only and while the largest swap is within the D57
+// cap; Stop Mainnet Swaps turns new mainnet swaps down again.
 const setMainnetSwaps = async (
   effects: Parameters<typeof storeJson.merge>[0],
   mainnetSwaps: boolean,

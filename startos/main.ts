@@ -400,9 +400,9 @@ export const main = sdk.setupMain(async ({ effects }) => {
     }
   }
 
-  // Mike's mainnet nodes. The backend runs its startup checks against them
-  // and turns down every new swap (patch 0045) unless the operator allowed
-  // mainnet swaps (D57: Allow Mainnet Swaps, the largest swap at most
+  // The operator's mainnet nodes. The backend runs its startup checks against
+  // them and turns down every new swap (patch 0045) unless the operator
+  // allowed mainnet swaps (D57: Allow Mainnet Swaps, the largest swap at most
   // mainnetMaxSwapAmount), which sets SWAPSHA_ALLOW_MAINNET. Rate, fees,
   // limits and the pause come from the Swaps actions (A3c; D19, D43). Pace
   // bounds are the measured mainnet values (D30, Dec 8); the chain timeout is
