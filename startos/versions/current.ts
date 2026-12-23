@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.13.0:44',
+  version: '3.13.0:45',
   releaseNotes: {
     en_US:
-      'After a swap expires, the refund on the swap page waits by itself while SwapSha takes its own coins back, and says so, instead of showing an error. The step list no longer shows 0 confirmations when it does not know the count. Test software: not audited.',
+      'On the Create Swap form the fees are shown in the coin received, with its unit and their share of the swap; the flip arrow swaps the two amounts; the smallest and largest swap show before an amount is typed. Test software: not audited.',
     es_ES:
-      'Tras expirar un intercambio, el reembolso en la página espera por sí solo mientras SwapSha recupera sus propias monedas, y lo indica, en lugar de mostrar un error. La lista de pasos ya no muestra 0 confirmaciones cuando no conoce la cifra. Software de prueba: no ha sido auditado.',
+      'En el formulario de intercambio las comisiones se muestran en la moneda recibida, con su unidad y su parte del intercambio; la flecha de inversión intercambia las dos cantidades; el intercambio mínimo y máximo aparecen antes de escribir una cantidad. Software de prueba: no ha sido auditado.',
     de_DE:
-      'Nach Ablauf eines Swaps wartet die Rückerstattung auf der Swap-Seite von selbst, während SwapSha seine eigenen Coins zurückholt, und sagt das, statt einen Fehler zu zeigen. Die Schrittliste zeigt keine 0 Bestätigungen mehr, wenn sie die Zahl nicht kennt. Testsoftware: nicht geprüft.',
+      'Im Swap-Formular stehen die Gebühren in der empfangenen Münze, mit ihrer Einheit und ihrem Anteil am Swap; der Umkehrpfeil tauscht die beiden Beträge; kleinster und größter Swap stehen da, bevor ein Betrag eingegeben wird. Testsoftware: nicht geprüft.',
     pl_PL:
-      'Po wygaśnięciu wymiany zwrot na stronie czeka sam, aż SwapSha odbierze swoje monety, i informuje o tym zamiast pokazywać błąd. Lista kroków nie pokazuje już 0 potwierdzeń, gdy nie zna ich liczby. Oprogramowanie testowe: nie przeszło audytu.',
+      'W formularzu wymiany opłaty są pokazane w otrzymywanej monecie, z jednostką i udziałem w wymianie; strzałka odwrócenia zamienia obie kwoty; najmniejsza i największa wymiana są widoczne przed wpisaniem kwoty. Oprogramowanie testowe: nie przeszło audytu.',
     fr_FR:
-      "Après l'expiration d'un swap, le remboursement sur la page attend de lui-même pendant que SwapSha reprend ses propres pièces, et l'indique, au lieu d'afficher une erreur. La liste des étapes n'affiche plus 0 confirmation quand elle ne connaît pas le nombre. Logiciel de test : non audité.",
+      "Sur le formulaire de swap, les frais sont affichés dans la pièce reçue, avec leur unité et leur part du swap ; la flèche d'inversion échange les deux montants ; le swap minimum et maximum s'affichent avant la saisie d'un montant. Logiciel de test : non audité.",
   },
   migrations: {
     up: async ({ effects }) => {},
