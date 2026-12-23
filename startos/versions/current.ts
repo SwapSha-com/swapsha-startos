@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.13.0:41',
+  version: '3.13.0:42',
   releaseNotes: {
     en_US:
-      "Spamcoin's small unit is now called Spamsuits on every page, and sats is Bitcoin's (BLAKE2b) alone. The unit switch and the fee sign take the sent coin's colour: Spamcoin orange, or the gold of the Bitcoin (BLAKE2b) coin. Test software: not audited.",
+      "A chain swap's price now holds for 20 minutes: a payment SwapSha first sees later is not swapped and comes back by refund. The payment screen says by when to pay. Test software: not audited.",
     es_ES:
-      'La unidad pequeña de Spamcoin se llama ahora Spamsuits en todas las páginas, y sats queda solo para Bitcoin (BLAKE2b). El selector de unidad y el signo de la comisión toman el color de la moneda enviada: naranja para Spamcoin, dorado para Bitcoin (BLAKE2b). Software de prueba: no ha sido auditado.',
+      'El precio de un intercambio entre cadenas vale ahora 20 minutos: un pago que SwapSha ve por primera vez más tarde no se intercambia y se devuelve por reembolso. La pantalla de pago indica la hora límite. Software de prueba: no ha sido auditado.',
     de_DE:
-      'Die kleine Einheit von Spamcoin heißt jetzt auf allen Seiten Spamsuits, und sats bleibt Bitcoin (BLAKE2b) vorbehalten. Der Einheitenschalter und das Gebührenzeichen tragen die Farbe der gesendeten Münze: Orange für Spamcoin, Gold für Bitcoin (BLAKE2b). Testsoftware: nicht geprüft.',
+      'Der Preis eines Swaps zwischen Ketten gilt jetzt 20 Minuten: Eine Zahlung, die SwapSha erst später sieht, wird nicht getauscht und per Rückerstattung zurückgegeben. Die Zahlungsseite nennt die Frist. Testsoftware: nicht geprüft.',
     pl_PL:
-      'Mała jednostka Spamcoin nazywa się teraz na każdej stronie Spamsuits, a sats zostaje tylko dla Bitcoin (BLAKE2b). Przełącznik jednostek i znak opłaty mają kolor wysyłanej monety: pomarańczowy dla Spamcoin, złoty dla Bitcoin (BLAKE2b). Oprogramowanie testowe: nie przeszło audytu.',
+      'Cena wymiany między łańcuchami obowiązuje teraz 20 minut: płatność, którą SwapSha zobaczy później, nie jest wymieniana i wraca przez zwrot. Ekran płatności podaje termin. Oprogramowanie testowe: nie przeszło audytu.',
     fr_FR:
-      "La petite unité de Spamcoin s'appelle désormais Spamsuits sur toutes les pages, et sats reste réservé à Bitcoin (BLAKE2b). Le sélecteur d'unité et le signe des frais prennent la couleur de la pièce envoyée : orange pour Spamcoin, or pour Bitcoin (BLAKE2b). Logiciel de test : non audité.",
+      "Le prix d'un swap entre chaînes vaut désormais 20 minutes : un paiement que SwapSha voit pour la première fois plus tard n'est pas échangé et revient par remboursement. L'écran de paiement indique l'heure limite. Logiciel de test : non audité.",
   },
   migrations: {
     up: async ({ effects }) => {},
