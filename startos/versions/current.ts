@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.13.0:43',
+  version: '3.13.0:44',
   releaseNotes: {
     en_US:
-      'SwapSha now locks its coins only after two confirmations of a payment on either chain; a Spamcoin to Bitcoin (BLAKE2b) swap takes about ten minutes longer. Test software: not audited.',
+      'After a swap expires, the refund on the swap page waits by itself while SwapSha takes its own coins back, and says so, instead of showing an error. The step list no longer shows 0 confirmations when it does not know the count. Test software: not audited.',
     es_ES:
-      'SwapSha bloquea ahora sus monedas solo tras dos confirmaciones del pago en cualquiera de las cadenas; un intercambio de Spamcoin a Bitcoin (BLAKE2b) tarda unos diez minutos más. Software de prueba: no ha sido auditado.',
+      'Tras expirar un intercambio, el reembolso en la página espera por sí solo mientras SwapSha recupera sus propias monedas, y lo indica, en lugar de mostrar un error. La lista de pasos ya no muestra 0 confirmaciones cuando no conoce la cifra. Software de prueba: no ha sido auditado.',
     de_DE:
-      'SwapSha sperrt seine Coins jetzt erst nach zwei Bestätigungen einer Zahlung auf beiden Ketten; ein Swap von Spamcoin zu Bitcoin (BLAKE2b) dauert etwa zehn Minuten länger. Testsoftware: nicht geprüft.',
+      'Nach Ablauf eines Swaps wartet die Rückerstattung auf der Swap-Seite von selbst, während SwapSha seine eigenen Coins zurückholt, und sagt das, statt einen Fehler zu zeigen. Die Schrittliste zeigt keine 0 Bestätigungen mehr, wenn sie die Zahl nicht kennt. Testsoftware: nicht geprüft.',
     pl_PL:
-      'SwapSha blokuje teraz swoje monety dopiero po dwóch potwierdzeniach płatności na każdym z łańcuchów; wymiana Spamcoin na Bitcoin (BLAKE2b) trwa około dziesięciu minut dłużej. Oprogramowanie testowe: nie przeszło audytu.',
+      'Po wygaśnięciu wymiany zwrot na stronie czeka sam, aż SwapSha odbierze swoje monety, i informuje o tym zamiast pokazywać błąd. Lista kroków nie pokazuje już 0 potwierdzeń, gdy nie zna ich liczby. Oprogramowanie testowe: nie przeszło audytu.',
     fr_FR:
-      "SwapSha ne verrouille désormais ses pièces qu'après deux confirmations d'un paiement sur l'une ou l'autre chaîne ; un swap de Spamcoin vers Bitcoin (BLAKE2b) prend environ dix minutes de plus. Logiciel de test : non audité.",
+      "Après l'expiration d'un swap, le remboursement sur la page attend de lui-même pendant que SwapSha reprend ses propres pièces, et l'indique, au lieu d'afficher une erreur. La liste des étapes n'affiche plus 0 confirmation quand elle ne connaît pas le nombre. Logiciel de test : non audité.",
   },
   migrations: {
     up: async ({ effects }) => {},
