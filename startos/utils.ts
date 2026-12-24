@@ -138,3 +138,8 @@ export const pricePauseFile = 'price-pause.json' // on main
 export const testPgSubpath = 'testnet4-postgres' // on main, for PostgreSQL
 export const testLndCertFile = 'lnd.cert' // in testDataSubpath
 export const testLndMacaroonFile = 'lnd.macaroon' // in testDataSubpath
+
+// Finding B (second reviewer): how far the backend moves every key index forward after
+// a restore (its default, set here so the docs and the config agree)
+export const restoreKeyIndexMargin = 10_000
+export const restoreFileName = 'backup-restore.json' // the backend's, in its data directory

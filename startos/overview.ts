@@ -7,7 +7,12 @@ import {
   readMarketRate,
   shortRate,
 } from './marketRate'
-import { mainnetSwapsOpen, operatorTerms, sats } from './operator'
+import {
+  mainnetSwapsOpen,
+  operatorTerms,
+  restorePending,
+  sats,
+} from './operator'
 import { sdk } from './sdk'
 import {
   apiPort,
@@ -107,6 +112,8 @@ export type Overview = {
   test: string | null
   mainnetLock: boolean
   paused: boolean
+  // Finding B (second reviewer): paused because of a restore, until it is checked
+  restorePending: boolean
   lightning: boolean
   rate: number
   largest: number
@@ -205,6 +212,7 @@ export const gatherOverview = async (
     test: test?.host ?? null,
     mainnetLock: !test && !mainnetSwapsOpen(store),
     paused: terms.paused,
+    restorePending: restorePending(store),
     lightning: !!store?.lightningFork?.macaroon,
     rate: terms.rate,
     largest: terms.maxSwapAmount,
@@ -735,7 +743,11 @@ export const overviewMarkdown = (o: Overview): string => {
   const turnedDown: string[] = []
   if (o.mainnetLock)
     turnedDown.push(i18n('mainnet swaps are not allowed (Allow Mainnet Swaps)'))
-  if (o.paused) turnedDown.push(i18n('paused by the operator'))
+  if (o.restorePending)
+    turnedDown.push(
+      i18n('restored from a backup: run Check Restored Backup first'),
+    )
+  else if (o.paused) turnedDown.push(i18n('paused by the operator'))
   if (waitsForPrice(o))
     turnedDown.push(i18n('no market price fresh enough to use'))
   parts.push(

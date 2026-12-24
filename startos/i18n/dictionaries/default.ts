@@ -341,6 +341,21 @@ const dict = {
   // Dec 24: review finding D, Withdraw when the answer is lost
   'The answer from the backend was lost (${error}). The coins may have been sent anyway. Check Swaps Overview and the swapsha wallet on the node before you try again.': 296,
   'The backend did not answer within ${seconds} seconds. The coins may have been sent anyway. Check Swaps Overview and the swapsha wallet on the node before you try again.': 297,
+  // Dec 24: review finding B, restore from a backup (the second reviewer's text)
+  'This install was restored from a backup: swaps made after it may be missing. Run Check Restored Backup first.': 298,
+  'Paused after a restore from a backup: swaps made after it are not in the database and their keys may be reused. Run Check Restored Backup, then Resume Swaps': 299,
+  'restored from a backup: run Check Restored Backup first': 300,
+  'SwapSha has not finished the restore check yet. It runs when SwapSha starts after the restore: start SwapSha, wait until it is up, and read its log if it does not come up.': 301,
+  'Key indexes moved forward': 302,
+  'Check Restored Backup': 303,
+  "After a restore from a backup: show what SwapSha's own check found when it started, the key indexes it moved forward so new swaps do not reuse the keys of swaps the backup does not know, and the wallet sends the database does not know. Swaps stay paused; Resume Swaps lifts that afterwards.": 304,
+  'There is no restore waiting for a check.': 305,
+  'Backup checked': 306,
+  'Backup checked: unknown sends found': 307,
+  'The key indexes were moved forward (listed below) and the wallets show no send the database does not know. Swaps stay paused: run Resume Swaps when you want new swaps.': 308,
+  'The key indexes were moved forward (listed below), so new swaps will not reuse those keys. The wallets show sends the database does not know, also listed below: lockups of swaps made after the backup, which SwapSha will not refund or claim by itself. Find out what each one is before you resume. Swaps stay paused until you run Resume Swaps.': 309,
+  'Wallet sends the database does not know': 310,
+  'The restore check file could not be read: ${error}': 311,
   // Dec 23: review finding G, an unclaimed lockup on a chain that stopped
   "Chain swap ${id}: SwapSha's lockup on ${chain} is not claimed yet, and that chain's newest block is ${minutes} minutes old. If the chain stays stopped until the user's refund opens, the user can take back their payment and still claim SwapSha's lockup (review finding G). Nothing can be done from here; watch the swap.": 295,
 } as const

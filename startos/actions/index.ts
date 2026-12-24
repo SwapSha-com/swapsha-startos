@@ -13,6 +13,7 @@ import {
 } from './operator'
 import { operatorRateActions } from './operatorBuild'
 import { depositAddresses } from './deposit'
+import { checkRestoredBackup } from './checkRestore'
 import { withdraw } from './withdraw'
 import { swapsOverview } from './overview'
 import {
@@ -30,6 +31,7 @@ const shared = sdk.Actions.of()
   .addAction(setLimits)
   .addAction(pauseSwaps)
   .addAction(resumeSwaps)
+  .addAction(checkRestoredBackup)
   .addAction(allowMainnetSwaps)
   .addAction(stopMainnetSwaps)
   .addAction(connectLightningFork)

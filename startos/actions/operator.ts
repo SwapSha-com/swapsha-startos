@@ -1,6 +1,6 @@
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
-import { directionFee, operatorTerms, sats } from '../operator'
+import { directionFee, operatorTerms, restorePending, sats } from '../operator'
 import { sdk } from '../sdk'
 import { mainnetMaxSwapAmount } from '../utils'
 
@@ -224,6 +224,14 @@ export const resumeSwaps = sdk.Action.withoutInput(
   }),
 
   async ({ effects }) => {
+    // Finding B (second reviewer): not before Check Restored Backup has run
+    if (restorePending(await storeJson.read().once())) {
+      throw new Error(
+        i18n(
+          'This install was restored from a backup: swaps made after it may be missing. Run Check Restored Backup first.',
+        ),
+      )
+    }
     await setPaused(effects, false)
     return {
       version: '1',

@@ -50,3 +50,9 @@ export const operatorRateInForce = (
 // 1797139201319 -> "2026-12-13 05:20 UTC"
 export const utcTime = (ms: number) =>
   `${new Date(ms).toISOString().slice(0, 16).replace('T', ' ')} UTC`
+
+// Finding B (second reviewer): a restore from a backup that Check Restored Backup has
+// not looked at yet. New swaps stay paused, and Resume Swaps refuses.
+export const restorePending = (
+  store?: { restore?: { checkedAt?: number } | null } | null,
+): boolean => !!store?.restore && store.restore.checkedAt === undefined

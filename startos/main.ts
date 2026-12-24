@@ -10,6 +10,7 @@ import {
   mainnetSwapsOpen,
   operatorRateInForce,
   operatorTerms,
+  restorePending,
   sats,
 } from './operator'
 import { gatherOverview, overviewAlerts } from './overview'
@@ -42,6 +43,7 @@ import {
   pgDatabase,
   pgMountpoint,
   pgUser,
+  restoreKeyIndexMargin,
   RpcNode,
   sidecarApiPort,
   sidecarGrpcPort,
@@ -436,6 +438,17 @@ export const main = sdk.setupMain(async ({ effects }) => {
     ...(store?.walletRecovery && store.walletRecovery.testMode === !!test
       ? { recoverNodeWallets: store.walletRecovery.request }
       : {}),
+    // Finding B (second reviewer): after a restore the backend does this once per
+    // value (backup-restore.json in its data directory): moves every key
+    // index forward and lists the wallet sends the database does not know.
+    // It does not start while the listing cannot be made. The value stays
+    // in the config; a value already done is not done again.
+    ...(store?.restore?.request
+      ? {
+          restoredFromBackup: store.restore.request,
+          restoreKeyIndexMargin: restoreKeyIndexMargin,
+        }
+      : {}),
     api: { host: '127.0.0.1', port: apiPort },
     grpc: { host: '127.0.0.1', port: grpcPort },
     postgres: {
@@ -788,6 +801,16 @@ export const main = sdk.setupMain(async ({ effects }) => {
         ready: {
           display: i18n('Swaps'),
           fn: async () => {
+            // Finding B (second reviewer): loud on purpose, a failure and not a quiet
+            // "paused": the operator has to do something
+            if (restorePending(store)) {
+              return {
+                result: 'failure',
+                message: i18n(
+                  'Paused after a restore from a backup: swaps made after it are not in the database and their keys may be reused. Run Check Restored Backup, then Resume Swaps',
+                ),
+              }
+            }
             if (terms.paused) {
               return {
                 result: 'disabled',

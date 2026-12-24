@@ -52,6 +52,20 @@ const shape = z.looseObject({
       mainnetSwaps: z.boolean().optional().catch(undefined),
     })
     .catch({}),
+  // Finding B (second reviewer): this install was restored from a backup, which may be
+  // older than the latest swap. Set by backups.ts (restoreMark) on every
+  // restore; swaps stay paused until Check Restored Backup has run
+  // (checkedAt). request: the text main.ts gives the backend as
+  // restoredFromBackup; the backend does each value once and writes what it
+  // found to backup-restore.json.
+  restore: z
+    .looseObject({
+      at: z.number(),
+      request: z.string().optional().catch(undefined),
+      checkedAt: z.number().optional().catch(undefined),
+    })
+    .optional()
+    .catch(undefined),
   // D73: a rate set by hand for a limited time (unix milliseconds), from
   // Set Operator Rate. Only the operator's own build reads or writes it.
   operatorRate: z
