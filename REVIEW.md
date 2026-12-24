@@ -1,6 +1,6 @@
 # Reviewing SwapSha
 
-SwapSha is test software. It has had one outside review so far (see Reviews so far, below), of the code as it stood on one day. This page is for someone willing to look further: it says where the code that moves coins is, what each part has to guarantee, and what has and has not been tested. A review of one section is as welcome as a review of all of it.
+SwapSha is test software. Two people outside the project have reviewed it so far (see Reviews so far, below), each the code as it stood at the time. This page is for someone willing to look further: it says where the code that moves coins is, what each part has to guarantee, and what has and has not been tested. A review of one section is as welcome as a review of all of it.
 
 Send findings in private: use the "Report a vulnerability" button on the Security tab of the repository concerned, or write to <finchly6819@swapsha.com>. Please do not open a public issue or pull request for anything that could lose coins: a diff shows where the hole is. Other findings are welcome as issues.
 
@@ -38,7 +38,7 @@ What to check: that no path signs a BLAKE2b spend without the bit, and that the 
 A transaction that spends coins from before the fork, signed the old way, is valid on both chains. SwapSha must not treat such a payment as made on one chain, and must not hold such coins itself.
 
 - `swapsha-backend/lib/blake2b/ReplayGuard.ts`: the check of a user's payment before the provider locks.
-- `ProviderCoins.ts`: the rules for when a coin is proven to exist on one chain only (a coinbase after the fork, a signature with the bit, a conflicting spend on the other chain deep enough), and the check of the provider's own coins.
+- `ProviderCoins.ts`: the rules for when a coin is proven to exist on one chain only (a coinbase after the fork, a signature with the bit in a place the spent output fixes, a conflicting spend on the other chain deep enough), and the check of the provider's own coins.
 - `PrunedHistory.ts`, `BlockFilter.ts`: finding transactions on a pruned node without a transaction index, and the limits on what one check may read.
 - `LockupChecks.ts`, `CoinCheck.ts`: running the checks outside the swap lock, one history walk at a time, and the check a user can ask for before paying.
 
@@ -55,7 +55,7 @@ The page does not take the provider's word for the contract. Before it shows a p
 
 A swap's rescue file plus the user's rescue key are enough to refund or claim with no provider. The offline rescue page is one HTML file that builds and signs the transaction and makes no network request.
 
-- `swapsha-web-app/src/rescue/core.ts` (the transactions), `src/rescue/page.ts` (the form), `build-rescue.mjs` (the build check: one script, one style, a content policy that refuses every request, and a search for anything that could reach the network).
+- `swapsha-web-app/src/rescue/core.ts` (the transactions), `src/rescue/page.ts` (the form), `build-rescue.mjs` (the build check: one script, one style, a content policy that refuses every request, and a search for anything that could reach the network or leave the page). The search is of text, not a proof.
 - `src/utils/rescueDerivation.ts`, `src/utils/swapRescueFileFormat.ts`.
 
 What to check: the key derivation, that a claim cannot be built for the wrong contract, and whether the build check can be fooled.
@@ -64,7 +64,9 @@ What to check: the key derivation, that a claim cannot be built for the wrong co
 
 - `swapsha-backend/lib/blake2b/ChainPace.ts` and the claim watching in `lib/swap/ClaimWatcher.ts`: the provider's claim has to confirm before the user's refund opens.
 - The provider's own lockup lasts 18 blocks, and the provider locks only with at least 8 of them left. A user's claim has to confirm before that lockup expires; the page and the rescue page refuse to claim with too few blocks left.
-- The user's leg is sized to outlast the provider's even when the BLAKE2b chain runs ten times faster or slower than usual (`blocksToOutlastSwing`), and no swap starts or locks while either chain's recent pace is outside its bounds (`chainPaceReason`). Both limits are still block heights; a time-based lock is an open design question.
+- The user's leg is sized to outlast the provider's even when the BLAKE2b chain runs ten times faster or slower than usual (`blocksToOutlastSwing`), and no swap starts or locks while either chain's recent pace is outside its bounds (`chainPaceReason`). Right before locking, the provider checks again that the user's leg outlasts its own (`OpenLockups.ts`).
+- Both limits are block heights. If the chain the provider locked on nearly stops, the user can take both sides (finding G, below): accepted, with a cap on what the provider has locked and not yet seen claimed.
+- A quote stands for 20 minutes (`QuoteDeadline.ts`); a payment first seen later is not swapped and is refunded.
 
 ### 6. The price
 
@@ -74,21 +76,22 @@ What to check: the key derivation, that a claim cannot be built for the wrong co
 
 **December 18, 2026.** A volunteer read the changes in all four repositories against their fork points and wrote offline proofs of concept, among them every kind of spend built with `swapsha-core` and checked with the Knots node's own script verification under both chains' rules. No critical finding. Confirmed: every BLAKE2b spend SwapSha signs carries `SIGHASH_UNIFIED` and is invalid under SHA-256 rules. Found: one high, four medium and ten low.
 
-| Finding    | What                                                                                                                            | State                                                                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| H1         | Time limits as fixed block counts: a swing of BLAKE2b hashrate could let a user refund and still claim                          | Mitigated: swing-sized limits and a pace guard. A time-based lock is open                                                                                                            |
-| M4         | Claim windows as short as 2 or 3 blocks                                                                                         | Fixed: larger minimums, refusals near the limit, and two confirmations on BLAKE2b both ways: of the provider's lockup in the page, of the user's lockup in the backend               |
-| M2         | Swaps without an amount checked against the provider's own lockup                                                               | Fixed: refused by the backend, and since the follow-up (N1) not created or claimed by the page                                                                                       |
-| M1         | The provider's lockup alone sets the fee of the user's claim; the secret is given before the claim is out                       | Fixed: the page sets the fee from the user's own node (up to 2% out of the amount received, above that it waits) and holds a claim that needs no provider before it gives the secret |
-| M3         | The "unified signature means unique" rule reads a byte pattern                                                                  | Open                                                                                                                                                                                 |
-| L1         | Same address format and payment link on both chains                                                                             | Fixed: the payment screen names the chain                                                                                                                                            |
-| L2         | The rescue page rejects the file of a swap without an amount                                                                    | Moot: such swaps are refused                                                                                                                                                         |
-| L6         | The coinbase rule assumed the two chains never share a coinbase                                                                 | Fixed where the other node can say a transaction is absent                                                                                                                           |
-| L7         | The store of proofs had no limit and the public coin check could fill it                                                        | Fixed: a limit, and public checks are kept in memory only                                                                                                                            |
-| L8         | A finished check could be minutes old when used                                                                                 | Fixed: the other chain is asked again right before the lockup                                                                                                                        |
-| L9         | Defaults fell back to the legacy signature rule                                                                                 | Fixed in the backend and its startup check. The Rust client and `boltzr-cli`, not used by this package, are open                                                                     |
-| L10        | Own nodes optional on mainnet; checks skipped when a chain client is missing                                                    | Fixed: both are refused                                                                                                                                                              |
-| L3, L4, L5 | The rescue page's build check and CSP; the wallet's opt-in check after broadcast; a cooperative refund of an address paid twice | Open                                                                                                                                                                                 |
+| Finding | What                                                                                                      | State                                                                                                                                                                                                            |
+| ------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| H1      | Time limits as fixed block counts: a swing of BLAKE2b hashrate could let a user refund and still claim    | Mitigated: swing-sized limits and a pace guard. What is left when a chain nearly stops is finding G, below. Open: a clock-time lock on the user's BLAKE2b leg, against that chain running fast                   |
+| M4      | Claim windows as short as 2 or 3 blocks                                                                   | Fixed: larger minimums, refusals near the limit, and two confirmations of a BLAKE2b lockup both ways. The backend waits for two on the SHA-256 chain too since finding H, below; the page claims after one there |
+| M2      | Swaps without an amount checked against the provider's own lockup                                         | Fixed: refused by the backend, and since the follow-up (N1) not created or claimed by the page                                                                                                                   |
+| M1      | The provider's lockup alone sets the fee of the user's claim; the secret is given before the claim is out | Fixed: the page sets the fee from the user's own node (up to 2% out of the amount received, above that it waits) and holds a claim that needs no provider before it gives the secret                             |
+| M3      | The "unified signature means unique" rule reads a byte pattern                                            | Fixed with finding E, below: a signature counts only where the spent output fixes its place. Someone who signs both versions of their own payment can still put it on both chains                                |
+| L1      | Same address format and payment link on both chains                                                       | Fixed: the payment screen names the chain                                                                                                                                                                        |
+| L2      | The rescue page rejects the file of a swap without an amount                                              | Moot: such swaps are refused                                                                                                                                                                                     |
+| L6      | The coinbase rule assumed the two chains never share a coinbase                                           | Fixed where the other node can say a transaction is absent                                                                                                                                                       |
+| L7      | The store of proofs had no limit and the public coin check could fill it                                  | Fixed: a limit, and public checks are kept in memory only                                                                                                                                                        |
+| L8      | A finished check could be minutes old when used                                                           | Fixed: the other chain is asked again right before the lockup                                                                                                                                                    |
+| L9      | Defaults fell back to the legacy signature rule                                                           | Fixed in the backend and its startup check. The Rust client and `boltzr-cli`, not used by this package, are open                                                                                                 |
+| L10     | Own nodes optional on mainnet; checks skipped when a chain client is missing                              | Fixed: both are refused                                                                                                                                                                                          |
+| L3      | The rescue page's build check and CSP                                                                     | Narrowed with finding F, below: a known limit                                                                                                                                                                    |
+| L4, L5  | The wallet's opt-in check after broadcast; a cooperative refund of an address paid twice                  | Open                                                                                                                                                                                                             |
 
 **December 19, 2026, follow-up on the first two rounds of fixes.** The same volunteer read the fixes (backend `39ab2b7f..53f7603e`, web app `7114217b..dbf95730`, package `58771a9c..7ea2a6bf`) and agreed with the states above, with one exception and three new points.
 
@@ -101,17 +104,37 @@ What to check: the key derivation, that a claim cannot be built for the wrong co
 
 Also open from the follow-up: the backend does not require different seed accounts for the two chains (this package sets them apart). Every refusal before the lockup is now explained in the page, with the refund.
 
-Until M3 is fixed, SwapSha is meant to be used only against a provider you trust to run this code unchanged.
+**December 21, 2026, second reviewer: LionThunderFingers.** He read the backend, the web app and the package (backend `df0d7171`, web app `61084aa5`, package `2561024`) and tried what he found with real transactions on two local regtest chains that share a history. He reported in private and sent patches with tests. By his report the coins at risk are the provider's in every finding but F, which needs a compromised build or dependency; he knows of no way an honest user loses coins to an honest provider, and did not test for that in particular.
+
+| Finding | What                                                                                                                              | State                                                                                                                                                                                                                           |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A       | A quote stood until the swap ran out: make a swap, watch the price, pay only if it moved your way                                 | Fixed: a quote stands for 20 minutes. A limit on how far one price update may move the rate is open                                                                                                                             |
+| B       | Restoring an older backup forgets the swaps made after it and reuses their keys                                                   | Fixed, not yet run on a real restore: new swaps pause after every restore, key indexes move forward, and wallet sends the database does not know are listed. A lost swap is still recovered by hand                             |
+| C       | A withdrawal skipped the check of the provider's own coins, so a shared coin could be replayed on the other chain                 | Fixed: the check runs first, and a coin that cannot be proven refuses the send                                                                                                                                                  |
+| D       | A withdrawal could be sent twice after a timeout                                                                                  | Fixed: a lost answer says the coins may have been sent, and to check first                                                                                                                                                      |
+| E       | The replay check took a made-up witness item for a signature (M3)                                                                 | Fixed: only where the spent output fixes the signature's place (P2WPKH, P2PKH, P2SH-P2WPKH, Taproot key path). Some honest payments from other scripts are refused                                                              |
+| F       | The rescue page's build check missed a page that leaves by a link (L3)                                                            | Narrowed: links and navigation are refused, but code written to get past a search of text still can. Open the rescue page on a computer that is offline                                                                         |
+| G       | If the chain the provider locked on nearly stops, the user can refund and still claim the provider's lockup (the open part of H1) | Accepted, not fixed. Unclaimed lockups in one direction may not pass the operator's largest swap, the time limits are checked again right before the lockup, and an alert names an unclaimed lockup on a chain that has stopped |
+| H       | One confirmation of a payment on the SHA-256 chain was final                                                                      | Fixed: the provider waits for two on both chains                                                                                                                                                                                |
+
+For G, locks by clock time were considered and set aside: they are judged by the median time of the last eleven blocks, which hardly moves after a stall, so the user's claim would still come first. A reader who sees this differently is asked to say so.
+
+From his notes: the README's wording on mainnet swaps is corrected, and the time limits are looked at again at lock time. Open: the page's claim margin is counted in blocks, not minutes, and the page checks confirmations before the script and the amount.
+
+The fixes for B, E and F are his patches, read line by line before they were built and installed; those for A, C and D follow his. Thank you.
+
+SwapSha is still meant to be used only against a provider you trust to run this code unchanged.
 
 ## What has been tested
 
 - Unit and integration tests in each repository (`npm run test:unit` in the backend, `bun run test` in the web app, `npm run test:unit` in the core library).
 - On regtest and testnet4: swaps in both directions, both refund paths, a crash test, and the replay checks against coins from before the fork.
-- On mainnet, by the developer with small amounts: swaps in both directions; refunds on both chains and claims on both chains without the provider; a payment refused by the replay check and refunded; a payment made provable and then accepted; a backup, uninstall and restore with a swap open; the pause when the price goes stale.
+- On mainnet, with small amounts, by the developer and, for swaps, by invited testers: swaps in both directions; refunds on both chains and claims on both chains without the provider; a payment refused by the replay check and refunded; a payment made provable and then accepted; a backup, uninstall and restore with a swap open; the pause when the price goes stale.
 
 ## What has not
 
-- A review of everything: the one so far did not cover the package, the price code, the Rust tests or behaviour under load.
+- A review of everything: none so far covered the Rust tests or behaviour under load.
+- The steps after restoring an older backup, on a real server.
 - The Lightning swap types, which stay off.
 - A provider that acts against its users on purpose, beyond what the page's own checks cover.
 - Many users at once.
