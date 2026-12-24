@@ -104,6 +104,21 @@ What to check: the key derivation, that a claim cannot be built for the wrong co
 
 Also open from the follow-up: the backend does not require different seed accounts for the two chains (this package sets them apart). Every refusal before the lockup is now explained in the page, with the refund.
 
+**December 20, 2026, third report of the first reviewer.** He read the fixes since the follow-up (backend `53f7603e..5a5c0363`, web app `dbf95730..61084aa5`, package `7ea2a6bf..2561024`) and, for the first time, the price code and the StartOS package. Reading only. M1, N1, N3, N4 and the open part of M4 confirmed as fixed; nothing in the fixes above low. The three medium points are about the operator's own funds or service, not the users'.
+
+| Finding     | What                                                                                                                                    | State                                                   |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| K1 (medium) | Enter Test Mode does not check for open mainnet swaps                                                                                   | Open: the operator does not use it while swaps are open |
+| K2 (medium) | Restoring an older backup                                                                                                               | Fixed with finding B, below                             |
+| K3 (medium) | The page's address lookups can keep the operator's nodes busy                                                                           | Open                                                    |
+| P1          | The height of a coinbase is worked out from a tip read earlier                                                                          | Open                                                    |
+| P2          | A node that is not caught up can answer "not there"                                                                                     | Open                                                    |
+| P3          | Block times can still be stamped backwards (a note)                                                                                     | Open with N3                                            |
+| P4          | With no fee estimate from the user's node, the page only waits                                                                          | Open                                                    |
+| P5          | More confirmations for larger payments (a suggestion)                                                                                   | Open                                                    |
+| P6          | One price source, and no limit on how far one update moves the rate                                                                     | Open: the operator keeps small amounts in the wallets   |
+| K4 to K7    | The build's images and tools are not pinned; the release workflow is not pinned; a configuration file's mode; a mount wider than needed | Open                                                    |
+
 **December 21, 2026, second reviewer: LionThunderFingers.** He read the backend, the web app and the package (backend `df0d7171`, web app `61084aa5`, package `2561024`) and tried what he found with real transactions on two local regtest chains that share a history. He reported in private and sent patches with tests. By his report the coins at risk are the provider's in every finding but F, which needs a compromised build or dependency; he knows of no way an honest user loses coins to an honest provider, and did not test for that in particular.
 
 | Finding | What                                                                                                                              | State                                                                                                                                                                                                                           |
