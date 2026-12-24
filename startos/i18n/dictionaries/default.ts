@@ -338,6 +338,8 @@ const dict = {
   'Operator build only, for a test. For some minutes SwapSha asks for no market price, as if the price source were down: after five minutes new swaps pause and the swap page shows its alert, and when the time is up everything comes back by itself. SwapSha does not restart, and swaps already made carry on.': 292,
   'Price requests paused': 293,
   'No market price is asked for until ${until}. New swaps pause once the last price is five minutes old, and come back by themselves after that time.': 294,
+  // Dec 23: review finding G, an unclaimed lockup on a chain that stopped
+  "Chain swap ${id}: SwapSha's lockup on ${chain} is not claimed yet, and that chain's newest block is ${minutes} minutes old. If the chain stays stopped until the user's refund opens, the user can take back their payment and still claim SwapSha's lockup (review finding G). Nothing can be done from here; watch the swap.": 295,
 } as const
 
 /**

@@ -12,6 +12,7 @@ import { sdk } from './sdk'
 import {
   apiPort,
   boltzrCli,
+  chainServiceMaxTipAgeMinutes,
   dataDir,
   grpcCertificates,
   nodeRpcHostId,
@@ -38,6 +39,8 @@ const nodes: { id: RpcNode; symbol: ChainSymbol }[] = [
 type NodeState = {
   blocks?: number
   headers?: number
+  // Review finding G (Dec 23): the newest block's time, Unix seconds
+  tipTime?: number
   ibd?: boolean
   error?: string
 }
@@ -83,6 +86,12 @@ type ServerClaimRow = {
   status: 'pending' | 'replaced'
 }
 
+// Review finding G: SwapSha has locked and the user has not claimed
+const lockedStatuses = [
+  'transaction.server.mempool',
+  'transaction.server.confirmed',
+]
+
 // D60: the backend warns from this many blocks before the user's refund
 // opens (URGENT_BLOCKS in lib/swap/ClaimWatcher.ts)
 const claimAlertBlocks = 12
@@ -110,6 +119,8 @@ export type Overview = {
   swaps: OpenSwap[] | null
   claims: ServerClaimRow[] | null
   problems: string[]
+  // When this overview was read, Unix seconds
+  at: number
 }
 
 // D60: claims still waiting to confirm, and those another spend replaced in
@@ -204,6 +215,7 @@ export const gatherOverview = async (
     swaps: null,
     claims: null,
     problems,
+    at: Math.floor(Date.now() / 1000),
   }
 
   // The terms as the backend serves them
@@ -253,12 +265,18 @@ export const gatherOverview = async (
           blocks: number
           headers: number
           initialblockdownload: boolean
+          bestblockhash: string
         }
         overview.nodes[symbol] = {
           blocks: info.blocks,
           headers: info.headers,
           ibd: info.initialblockdownload,
         }
+        // Review finding G: how old the newest block is
+        const tip = (await nodeRpc(address, login, 'getblockheader', [
+          info.bestblockhash,
+        ])) as { time: number }
+        overview.nodes[symbol].tipTime = tip.time
       } catch (e) {
         overview.nodes[symbol] = { error: reason(e) }
       }
@@ -519,6 +537,26 @@ export const overviewAlerts = (o: Overview): string[] => {
         i18n(
           "REPLAY_FLAGGED: chain swap ${id}. The backend did not lock because the user's lockup could be replayed; the user has to refund it.",
           { id: swap.id },
+        ),
+      )
+    }
+  }
+  // Review finding G (Dec 23): SwapSha has locked, the user has not claimed,
+  // and the chain SwapSha locked on has stopped making blocks. Pair
+  // BTC/SHA256: side 0 (buy) locks on BTC, side 1 on SHA-256
+  for (const swap of o.swaps ?? []) {
+    if (swap.type !== 'chain' || !lockedStatuses.includes(swap.status)) {
+      continue
+    }
+    const chain: ChainSymbol = swap.side === 0 ? 'BTC' : 'SHA256'
+    const tip = o.nodes[chain]?.tipTime
+    if (tip === undefined) continue
+    const minutes = Math.floor((o.at - tip) / 60)
+    if (minutes > chainServiceMaxTipAgeMinutes) {
+      alerts.push(
+        i18n(
+          "Chain swap ${id}: SwapSha's lockup on ${chain} is not claimed yet, and that chain's newest block is ${minutes} minutes old. If the chain stays stopped until the user's refund opens, the user can take back their payment and still claim SwapSha's lockup (review finding G). Nothing can be done from here; watch the swap.",
+          { id: swap.id, chain: chainName(chain), minutes: String(minutes) },
         ),
       )
     }

@@ -295,6 +295,7 @@ export default {
     292: 'Solo en la versión del operador, para una prueba. Durante unos minutos SwapSha no pide ningún precio de mercado, como si la fuente de precios no respondiera: a los cinco minutos se pausan los intercambios nuevos y la página de intercambio muestra su aviso, y cuando se acaba el tiempo todo vuelve por sí solo. SwapSha no se reinicia y los intercambios ya creados siguen su curso.',
     293: 'Peticiones de precio en pausa',
     294: 'No se pide ningún precio de mercado hasta ${until}. Los intercambios nuevos se pausan cuando el último precio tiene cinco minutos, y vuelven por sí solos después de esa hora.',
+    295: 'Swap en cadena ${id}: el bloqueo de SwapSha en ${chain} aún no se ha cobrado, y el bloque más reciente de esa cadena tiene ${minutes} minutos. Si la cadena sigue parada hasta que se abra el reembolso del usuario, el usuario puede recuperar su pago y aun así cobrar el bloqueo de SwapSha (hallazgo G de la revisión). No se puede hacer nada desde aquí; vigila el swap.',
   },
   de_DE: {
     0: 'Starte SwapSha!',
@@ -590,6 +591,7 @@ export default {
     292: 'Nur im Betreiber-Build, für einen Test. Einige Minuten lang fragt SwapSha keinen Marktpreis ab, als wäre die Preisquelle nicht erreichbar: Nach fünf Minuten pausieren neue Swaps und die Swap-Seite zeigt ihren Hinweis, und nach Ablauf der Zeit kommt alles von selbst zurück. SwapSha startet nicht neu, und bereits erstellte Swaps laufen weiter.',
     293: 'Preisabfragen pausiert',
     294: 'Bis ${until} wird kein Marktpreis abgefragt. Neue Swaps pausieren, sobald der letzte Preis fünf Minuten alt ist, und kommen danach von selbst zurück.',
+    295: 'Chain-Swap ${id}: Der Lockup von SwapSha auf ${chain} ist noch nicht geclaimt, und der neueste Block dieser Chain ist ${minutes} Minuten alt. Bleibt die Chain stehen, bis die Rückerstattung des Nutzers öffnet, kann der Nutzer seine Zahlung zurückholen und trotzdem den Lockup von SwapSha claimen (Befund G der Prüfung). Von hier aus lässt sich nichts tun; beobachte den Swap.',
   },
   pl_PL: {
     0: 'Uruchamianie SwapSha!',
@@ -885,6 +887,7 @@ export default {
     292: 'Tylko w wersji operatora, do testu. Przez kilka minut SwapSha nie pobiera ceny rynkowej, jakby źródło cen nie odpowiadało: po pięciu minutach nowe wymiany są wstrzymywane, a strona wymiany pokazuje ostrzeżenie; gdy czas minie, wszystko wraca samo. SwapSha nie jest uruchamiana ponownie, a utworzone już wymiany trwają dalej.',
     293: 'Pobieranie ceny wstrzymane',
     294: 'Do ${until} nie jest pobierana cena rynkowa. Nowe wymiany są wstrzymywane, gdy ostatnia cena ma pięć minut, i wracają same po tym czasie.',
+    295: 'Wymiana między łańcuchami ${id}: blokada SwapSha na ${chain} nie została jeszcze odebrana, a najnowszy blok tego łańcucha ma ${minutes} minut. Jeśli łańcuch będzie stał, aż otworzy się zwrot użytkownika, użytkownik może odzyskać płatność i mimo to odebrać blokadę SwapSha (ustalenie G z przeglądu). Stąd nic nie da się zrobić; obserwuj wymianę.',
   },
   fr_FR: {
     0: 'Démarrage de SwapSha !',
@@ -1180,5 +1183,6 @@ export default {
     292: "Version de l'opérateur seulement, pour un test. Pendant quelques minutes, SwapSha ne demande aucun prix de marché, comme si la source de prix ne répondait pas : après cinq minutes les nouveaux swaps sont suspendus et la page de swap affiche son alerte, puis tout revient de lui-même une fois le temps écoulé. SwapSha ne redémarre pas, et les swaps déjà créés se poursuivent.",
     293: 'Demandes de prix suspendues',
     294: "Aucun prix de marché n'est demandé jusqu'à ${until}. Les nouveaux swaps sont suspendus quand le dernier prix a cinq minutes, et reviennent d'eux-mêmes après cette heure.",
+    295: "Swap entre chaînes ${id} : le verrouillage de SwapSha sur ${chain} n'est pas encore réclamé, et le bloc le plus récent de cette chaîne a ${minutes} minutes. Si la chaîne reste arrêtée jusqu'à l'ouverture du remboursement de l'utilisateur, celui-ci peut reprendre son paiement et réclamer quand même le verrouillage de SwapSha (constat G de la revue). Rien ne peut être fait d'ici ; surveillez le swap.",
   },
 } satisfies Record<string, LangDict>
