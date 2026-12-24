@@ -255,10 +255,12 @@ const toSwap = (row: SwapRow, keys: Record<string, string>): RescueSwap => {
 const reason = (e: unknown) =>
   (e instanceof Error ? e.message : String(e)).split('\n')[0].slice(0, 300)
 
-const readSwaps = async (
+// One JSON answer from the running database
+const query = async <R>(
   effects: T.Effects,
   pgPassword: string,
-): Promise<RescueSwap[]> =>
+  sql: string,
+): Promise<R> =>
   sdk.SubContainer.withTemp(
     effects,
     { imageId: 'swapsha' },
@@ -278,18 +280,67 @@ const readSwaps = async (
           '-v',
           'ON_ERROR_STOP=1',
           '-c',
-          rescueSql,
+          sql,
         ],
         { env: { PGPASSWORD: pgPassword }, timeout: 20_000 },
       )
       if (res.exitCode !== 0) throw new Error(String(res.stderr))
-      const out = JSON.parse(String(res.stdout)) as {
-        keys: Record<string, string>
-        swaps: SwapRow[]
-      }
-      return out.swaps.map((row) => toSwap(row, out.keys))
+      return JSON.parse(String(res.stdout)) as R
     },
   )
+
+const readSwaps = async (
+  effects: T.Effects,
+  pgPassword: string,
+): Promise<RescueSwap[]> => {
+  const out = await query<{ keys: Record<string, string>; swaps: SwapRow[] }>(
+    effects,
+    pgPassword,
+    rescueSql,
+  )
+  return out.swaps.map((row) => toSwap(row, out.keys))
+}
+
+// Claims of SwapSha's sent and not confirmed yet: their swaps are final, but
+// a claim that sticks still needs its fee raised (D60)
+const pendingClaimsSql = `
+select coalesce(json_agg(swap_id), '[]'::json) from server_claims
+where status = 'pending'`
+
+/**
+ * Mainnet swaps that are not final, before Enter Test Mode takes SwapSha off
+ * mainnet (third review, K1): their ids, with those whose claim is not
+ * confirmed yet. Read from the database while SwapSha runs; when it does not answer, from the rescue file, which holds
+ * the open swaps as they last were (it is rewritten once a minute). Throws
+ * when that file is there and cannot be read.
+ */
+export const openMainnetSwaps = async (
+  effects: T.Effects,
+  pgPassword: string | undefined,
+): Promise<string[]> => {
+  if (pgPassword) {
+    try {
+      const open = (await readSwaps(effects, pgPassword)).map((s) => s.id)
+      const claims = await query<string[]>(
+        effects,
+        pgPassword,
+        pendingClaimsSql,
+      )
+      return [...new Set([...open, ...claims])]
+    } catch {
+      // SwapSha is stopped, or its database is: the file still says
+    }
+  }
+  let text: string
+  try {
+    text = await readFile(sdk.volumes.main.subpath(rescuePath(false)), 'utf8')
+  } catch (e) {
+    // Never written: this SwapSha has not run on mainnet
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return []
+    throw e
+  }
+  return fileShape.parse(JSON.parse(text)).swaps.map((s) => s.id)
+}
 
 export const readRescueFile = async (
   test: boolean,
@@ -439,6 +490,26 @@ const rpc = async <R>(
   return body.result as R
 }
 
+// Third review, K3: a node runs one UTXO scan at a time, and one the swap
+// page asked for goes on in the node after SwapSha is stopped. A rescue does
+// not wait for it: that scan is ended, and this one started.
+const scanFor = async (node: Node, address: string) => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await rpc<{ unspents: { txid: string; height: number }[] }>(
+        node,
+        'scantxoutset',
+        ['start', [`addr(${address})`]],
+        { timeoutMs: 900_000 },
+      )
+    } catch (e) {
+      if (attempt === 5 || !/already in progress/i.test(reason(e))) throw e
+      await rpc(node, 'scantxoutset', ['abort'])
+      await new Promise((resolve) => setTimeout(resolve, 2_000))
+    }
+  }
+}
+
 // The lockup transaction itself, which tx refund and tx claim take whole.
 // SwapSha's own lockup is in its node wallet. Otherwise the node's
 // transaction index if it has one; on a pruned node, the output's block from
@@ -465,11 +536,7 @@ const lockupTransaction = async (node: Node, leg: RescueLeg, own: boolean) => {
   } catch {
     // no transaction index: find its block
   }
-  const scan = await rpc<{
-    unspents: { txid: string; height: number }[]
-  }>(node, 'scantxoutset', ['start', [`addr(${leg.lockupAddress})`]], {
-    timeoutMs: 900_000,
-  })
+  const scan = await scanFor(node, leg.lockupAddress)
   const utxo = scan.unspents.find((u) => u.txid === leg.transactionId)
   if (!utxo) throw new Error(i18n('The lockup is not in the UTXO set'))
   const hash = await rpc<string>(node, 'getblockhash', [utxo.height])

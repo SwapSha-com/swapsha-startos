@@ -96,6 +96,9 @@ ${apiRoutes}
 
     # B4: the client service, this install's own nodes for the page.
     # The trailing slash drops the prefix. Only here, not on the API interface.
+    # No limit_req (third review, K3): through Tor every caller has the same
+    # address, so one script would use up everyone's share and hold back their
+    # claims. The service itself keeps the nodes free (ChainService.ts).
     location ${chainServicePath} {
         proxy_pass http://127.0.0.1:${chainServicePort}/;
     }

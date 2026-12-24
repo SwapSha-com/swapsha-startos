@@ -155,7 +155,7 @@ const dict = {
   "To test Lightning: the provider node's tls.cert, the whole PEM text. Leave empty for chain swaps only.": 136,
   'Enter Test Mode': 137,
   "Swap on testnet4 against the nodes on your Mac. SwapSha restarts with its own test data and database; mainnet's stay where they are.": 138,
-  "SwapSha restarts on testnet4 and opens swaps there. Mainnet's data is kept aside and comes back with Leave Test Mode.": 139,
+  'SwapSha restarts on testnet4 and stops watching mainnet until Leave Test Mode: it claims and refunds nothing there. So this is refused while a mainnet swap is still open. Pause Swaps first and let the open ones finish.': 139,
   Testing: 140,
   'Give both the macaroon and the certificate, or neither': 141,
   'This is not a PEM certificate': 142,
@@ -356,6 +356,10 @@ const dict = {
   'The key indexes were moved forward (listed below), so new swaps will not reuse those keys. The wallets show sends the database does not know, also listed below: lockups of swaps made after the backup, which SwapSha will not refund or claim by itself. Find out what each one is before you resume. Swaps stay paused until you run Resume Swaps.': 309,
   'Wallet sends the database does not know': 310,
   'The restore check file could not be read: ${error}': 311,
+  'Test mode was not entered: whether a mainnet swap is still open could not be read (${reason}).': 312,
+  'Test mode was not entered: ${count} mainnet swaps are still open (${ids}). In test mode nobody would claim or refund them. Pause Swaps, wait until Swaps Overview shows none open, then try again.': 313,
+  'Test swaps that are still open are not watched after this, until you enter test mode again.': 314,
+  'New swaps wait: the price from xbt.live moved ${percent}% in one step, from ${from} to ${to}. They go on by themselves once it has held for ${hold} seconds (${seconds} so far). Swaps already made carry on.': 315,
   // Dec 23: review finding G, an unclaimed lockup on a chain that stopped
   "Chain swap ${id}: SwapSha's lockup on ${chain} is not claimed yet, and that chain's newest block is ${minutes} minutes old. If the chain stays stopped until the user's refund opens, the user can take back their payment and still claim SwapSha's lockup (review finding G). Nothing can be done from here; watch the swap.": 295,
 } as const

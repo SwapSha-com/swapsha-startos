@@ -19,6 +19,14 @@ export type MarketRateStatus = {
   market?: string
   ageSeconds?: number
   fallbackSeconds?: number
+  // A price held back because it moved too far in one step (third review,
+  // P6); new swaps wait until it has held for holdSeconds
+  held?: {
+    rate: number
+    percent: number
+    seconds: number
+    holdSeconds: number
+  }
   operatorRate?: number
   operatorRateUntil?: number
   requests?: {
@@ -88,6 +96,22 @@ export const marketRateLine = (
           rate: shortRate(status.operatorRate ?? status.rate),
           until: utcTime(status.operatorRateUntil ?? 0),
           market: shortRate(status.marketRate),
+        },
+      ),
+    }
+  }
+
+  if (status.held) {
+    return {
+      result: 'loading',
+      message: i18n(
+        'New swaps wait: the price from xbt.live moved ${percent}% in one step, from ${from} to ${to}. They go on by themselves once it has held for ${hold} seconds (${seconds} so far). Swaps already made carry on.',
+        {
+          percent: String(status.held.percent),
+          from: shortRate(status.marketRate ?? status.rate),
+          to: shortRate(status.held.rate),
+          hold: String(status.held.holdSeconds),
+          seconds: String(status.held.seconds),
         },
       ),
     }

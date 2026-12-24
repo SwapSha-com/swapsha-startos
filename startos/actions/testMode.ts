@@ -1,6 +1,7 @@
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { decodeMacaroon, macaroonOps } from '../macaroon'
+import { openMainnetSwaps } from '../rescue'
 import { sdk } from '../sdk'
 
 const { InputSpec, Value } = sdk
@@ -8,6 +9,10 @@ const { InputSpec, Value } = sdk
 // A5 test mode (D46): SwapSha on this server, swapping on testnet4 against the
 // Mac's nodes over the LAN. main.ts gives the backend its own data directory
 // and database while it is on, so stage 1's mainnet state is left alone.
+//
+// Third review, K1 (Dec 20): left alone also means that nobody watches it. A
+// mainnet swap still open would not be claimed or refunded in time, so test
+// mode is refused until every one is finished.
 
 const inputSpec = InputSpec.of({
   host: Value.text({
@@ -54,7 +59,7 @@ export const enterTestMode = sdk.Action.withInput(
       "Swap on testnet4 against the nodes on your Mac. SwapSha restarts with its own test data and database; mainnet's stay where they are.",
     ),
     warning: i18n(
-      "SwapSha restarts on testnet4 and opens swaps there. Mainnet's data is kept aside and comes back with Leave Test Mode.",
+      'SwapSha restarts on testnet4 and stops watching mainnet until Leave Test Mode: it claims and refunds nothing there. So this is refused while a mainnet swap is still open. Pause Swaps first and let the open ones finish.',
     ),
     allowedStatuses: 'any',
     group: i18n('Testing'),
@@ -102,6 +107,30 @@ export const enterTestMode = sdk.Action.withInput(
       lnd = { macaroon: bytes.toString('hex'), cert: `${cert}\n` }
     }
 
+    // Already in test mode, this only changes the settings
+    const store = await storeJson.read().once()
+    if (!store?.testMode) {
+      let open: string[]
+      try {
+        open = await openMainnetSwaps(effects, store?.pgPassword)
+      } catch (e) {
+        throw new Error(
+          i18n(
+            'Test mode was not entered: whether a mainnet swap is still open could not be read (${reason}).',
+            { reason: (e as Error).message.split('\n')[0].slice(0, 200) },
+          ),
+        )
+      }
+      if (open.length > 0) {
+        throw new Error(
+          i18n(
+            'Test mode was not entered: ${count} mainnet swaps are still open (${ids}). In test mode nobody would claim or refund them. Pause Swaps, wait until Swaps Overview shows none open, then try again.',
+            { count: String(open.length), ids: open.join(', ') },
+          ),
+        )
+      }
+    }
+
     await storeJson.merge(effects, {
       testMode: { host: input.host.trim(), lnd },
     })
@@ -126,7 +155,9 @@ export const leaveTestMode = sdk.Action.withoutInput(
     description: i18n(
       'Go back to mainnet (stage 1). The test data and database stay on the server for the next test.',
     ),
-    warning: null,
+    warning: i18n(
+      'Test swaps that are still open are not watched after this, until you enter test mode again.',
+    ),
     allowedStatuses: 'any',
     group: i18n('Testing'),
     visibility: (await storeJson.read((s) => s.testMode).const(effects))
