@@ -6,6 +6,25 @@ import { boltzrCli, dataDir, grpcCertificates, testDataSubpath } from '../utils'
 
 const { InputSpec, Value } = sdk
 
+// The second reviewer's finding D (Dec 21): the 60 seconds only stop
+// boltzr-cli waiting, while the backend may still be sending (a slow node).
+// A timeout, a signal or a lost connection says nothing about whether the
+// coins left, so the operator is told to check before trying again. Only a
+// plain refusal is a no: an exit code, no signal, no connection error, or
+// the backend's own "Nothing was sent".
+const withdrawTimeoutMs = 60_000
+const lostAnswer =
+  /deadline|timed? ?out|unavailable|cancel|transport|connection|broken pipe|reset by peer|\beof\b|aborted/i
+const refusedForSure = /Nothing was sent/
+
+const lostAnswerError = (error: string) =>
+  new Error(
+    i18n(
+      'The answer from the backend was lost (${error}). The coins may have been sent anyway. Check Swaps Overview and the swapsha wallet on the node before you try again.',
+      { error },
+    ),
+  )
+
 // Taking coins out of the provider wallets (Dec 12): the counterpart of
 // Deposit Addresses. SwapSha's coins sit in the node wallets named swapsha
 // on the two nodes; until now the only way out was a swap or the node's RPC
@@ -82,25 +101,51 @@ export const withdraw = sdk.Action.withInput(
       }),
       'withdraw',
       async (sub) => {
-        const res = await sub.exec(
-          [
-            boltzrCli,
-            '--grpc-certificates',
-            grpcCertificates,
-            'wallet',
-            'send-coins',
-            input.wallet,
-            input.address,
-            String(input.amount),
-            'withdraw',
-          ],
-          { timeout: 60_000 },
-        )
+        let res: Awaited<ReturnType<typeof sub.exec>>
+        try {
+          res = await sub.exec(
+            [
+              boltzrCli,
+              '--grpc-certificates',
+              grpcCertificates,
+              'wallet',
+              'send-coins',
+              input.wallet,
+              input.address,
+              String(input.amount),
+              'withdraw',
+            ],
+            { timeout: withdrawTimeoutMs },
+          )
+        } catch (e) {
+          throw lostAnswerError(
+            String((e as Error)?.message ?? e).slice(0, 300),
+          )
+        }
+        if (res.timedOutAfter !== null) {
+          throw new Error(
+            i18n(
+              'The backend did not answer within ${seconds} seconds. The coins may have been sent anyway. Check Swaps Overview and the swapsha wallet on the node before you try again.',
+              {
+                seconds: String(Math.round(res.timedOutAfter / 1000)),
+              },
+            ),
+          )
+        }
+        const stderr = String(res.stderr).trim().slice(0, 500)
+        if (
+          !refusedForSure.test(stderr) &&
+          (res.exitCode === null ||
+            res.exitSignal !== null ||
+            lostAnswer.test(stderr))
+        ) {
+          throw lostAnswerError(
+            stderr || String(res.exitSignal ?? 'no exit code'),
+          )
+        }
         if (res.exitCode !== 0) {
           throw new Error(
-            i18n('The backend did not send: ${error}', {
-              error: String(res.stderr).trim().slice(0, 500),
-            }),
+            i18n('The backend did not send: ${error}', { error: stderr }),
           )
         }
         return String(res.stdout).trim()

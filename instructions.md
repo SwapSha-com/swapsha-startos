@@ -31,7 +31,7 @@ The rate between the two coins follows a market price (Data: [xbt.live](https://
 - **Swaps Overview**: whether new swaps are open, the terms, liquidity on each chain, the nodes, open swaps and alerts.
 - **Set Fees**, **Set Limits**, **Pause Swaps**, **Resume Swaps**: the terms new swaps would get. The rate is not among them: it follows the market price.
 - **Allow Mainnet Swaps**, **Stop Mainnet Swaps**: open or close new chain swaps on mainnet, with real coins, at most 10,000,000 SHA-256 sats each.
-- **Deposit Addresses**: a new receive address in each of SwapSha's wallets, for adding liquidity. Send only coins that exist on their own chain alone; SwapSha checks every coin at its next start.
+- **Deposit Addresses**: a new receive address in each of SwapSha's wallets, for adding liquidity. Send only coins that exist on their own chain alone; SwapSha checks every coin when it starts and again before every lockup and every withdrawal.
 - **Connect Lightning Fork**, **Disconnect Lightning Fork**.
 - **Export Rescue Data**: each open swap, SwapSha's lockup in it, and what Rescue Swap would do with it. Works in any state.
 - **Rescue Swap**: only while SwapSha is stopped. Refunds SwapSha's own lockup of an open swap once its timeout block is reached, or claims the user's lockup when SwapSha already knows the swap's secret, signed with keys from `seed.dat`. SwapSha adopts the rescue when it starts again.

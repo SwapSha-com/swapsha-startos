@@ -7,7 +7,9 @@ import { boltzrCli, dataDir, grpcCertificates, testDataSubpath } from '../utils'
 // SwapSha's node wallets (Taproot, the backend's default), through the
 // backend's admin gRPC (boltzr-cli wallet get-address), the way Swaps
 // Overview reads the balances. The D26 guard checks every wallet coin at
-// SwapSha's next start, so a shared coin stops it before any swap uses it.
+// SwapSha's start and again before every lockup and withdrawal
+// (guardProviderCoins), so a shared coin stops it, or is locked in the
+// wallet, before anything spends it (second reviewer, finding C).
 export const depositAddresses = sdk.Action.withoutInput(
   'deposit-addresses',
 
@@ -17,7 +19,7 @@ export const depositAddresses = sdk.Action.withoutInput(
       "A new receive address in each of SwapSha's two wallets, for adding liquidity.",
     ),
     warning: i18n(
-      'Send only coins that exist on their own chain alone. At its next start SwapSha checks every coin in both wallets and refuses to start while one also exists on the other chain.',
+      'Send only coins that exist on their own chain alone. SwapSha checks every coin in both wallets when it starts, and again before every lockup and every withdrawal: at start it refuses to start while one also exists on the other chain; before a lockup or a withdrawal it locks such a coin in the wallet so nothing spends it.',
     ),
     allowedStatuses: 'only-running',
     group: i18n('Swaps'),
@@ -72,7 +74,7 @@ export const depositAddresses = sdk.Action.withoutInput(
       version: '1',
       title: i18n('Deposit Addresses'),
       message: i18n(
-        'New addresses each time. Restart SwapSha after the coins confirm, so the D26 check runs before any swap; Allow Mainnet Swaps restarts it too. Swaps Overview shows the balances.',
+        'New addresses each time. SwapSha checks the new coins before its next lockup or withdrawal, and a restart after they confirm runs the full check straight away. Swaps Overview shows the balances.',
       ),
       result: {
         type: 'group',

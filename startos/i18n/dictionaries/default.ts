@@ -250,8 +250,8 @@ const dict = {
   // D57: Deposit Addresses
   'Deposit Addresses': 222,
   "A new receive address in each of SwapSha's two wallets, for adding liquidity.": 223,
-  'Send only coins that exist on their own chain alone. At its next start SwapSha checks every coin in both wallets and refuses to start while one also exists on the other chain.': 224,
-  'New addresses each time. Restart SwapSha after the coins confirm, so the D26 check runs before any swap; Allow Mainnet Swaps restarts it too. Swaps Overview shows the balances.': 225,
+  'Send only coins that exist on their own chain alone. SwapSha checks every coin in both wallets when it starts, and again before every lockup and every withdrawal: at start it refuses to start while one also exists on the other chain; before a lockup or a withdrawal it locks such a coin in the wallet so nothing spends it.': 224,
+  'New addresses each time. SwapSha checks the new coins before its next lockup or withdrawal, and a restart after they confirm runs the full check straight away. Swaps Overview shows the balances.': 225,
   'BTC wallet (BLAKE2b chain)': 226,
   'SHA-256 wallet': 227,
 
@@ -338,6 +338,9 @@ const dict = {
   'Operator build only, for a test. For some minutes SwapSha asks for no market price, as if the price source were down: after five minutes new swaps pause and the swap page shows its alert, and when the time is up everything comes back by itself. SwapSha does not restart, and swaps already made carry on.': 292,
   'Price requests paused': 293,
   'No market price is asked for until ${until}. New swaps pause once the last price is five minutes old, and come back by themselves after that time.': 294,
+  // Dec 24: review finding D, Withdraw when the answer is lost
+  'The answer from the backend was lost (${error}). The coins may have been sent anyway. Check Swaps Overview and the swapsha wallet on the node before you try again.': 296,
+  'The backend did not answer within ${seconds} seconds. The coins may have been sent anyway. Check Swaps Overview and the swapsha wallet on the node before you try again.': 297,
   // Dec 23: review finding G, an unclaimed lockup on a chain that stopped
   "Chain swap ${id}: SwapSha's lockup on ${chain} is not claimed yet, and that chain's newest block is ${minutes} minutes old. If the chain stays stopped until the user's refund opens, the user can take back their payment and still claim SwapSha's lockup (review finding G). Nothing can be done from here; watch the swap.": 295,
 } as const
