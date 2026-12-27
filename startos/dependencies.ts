@@ -42,6 +42,11 @@ const rpcLoginReplayId = (id: RpcNode) => `${id}:generate-rpc-dependent`
 // Whether the node's bitcoin.conf already has an rpcauth line for `user`.
 // Mounts the node's main volume read-only in a throwaway container. Any
 // failure (node not installed yet, no bitcoin.conf) counts as "no".
+//
+// Third review, K7: a narrower mount is not possible. StartOS mounts folders
+// of another package, not single files, and the nodes keep bitcoin.conf at the
+// top of the volume. The mount is read-only, no program runs in the container,
+// and it is gone as soon as this one file is read.
 async function nodeHasRpcUser(
   effects: T.Effects,
   id: RpcNode,

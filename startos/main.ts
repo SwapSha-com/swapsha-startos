@@ -1,4 +1,4 @@
-import { mkdir, rm } from 'fs/promises'
+import { mkdir, open, rm } from 'fs/promises'
 import { apiProxyConf } from './apiProxy'
 import { operatorBuild } from './buildKind'
 import { boltzConf, boltzConfTest } from './fileModels/boltz.conf'
@@ -590,6 +590,21 @@ export const main = sdk.setupMain(async ({ effects }) => {
       ws: { host: '127.0.0.1', port: sidecarWsPort },
       api: { host: '127.0.0.1', port: sidecarApiPort },
     },
+  }
+  // Third review, K6: it holds the PostgreSQL password and the nodes' logins,
+  // so only its owner may read it. The SDK keeps the mode of a file that is
+  // there and makes a new one readable for all, so the file is made first.
+  const confFile = await open(
+    sdk.volumes.main.subpath(
+      test ? `${testDataSubpath}/boltz.conf` : 'boltz.conf',
+    ),
+    'a',
+    0o600,
+  )
+  try {
+    await confFile.chmod(0o600)
+  } finally {
+    await confFile.close()
   }
   await (test ? boltzConfTest : boltzConf).write(effects, conf)
 
