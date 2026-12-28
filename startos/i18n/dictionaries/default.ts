@@ -356,6 +356,8 @@ const dict = {
   'The key indexes were moved forward (listed below), so new swaps will not reuse those keys. The wallets show sends the database does not know, also listed below: lockups of swaps made after the backup, which SwapSha will not refund or claim by itself. Find out what each one is before you resume. Swaps stay paused until you run Resume Swaps.': 309,
   'Wallet sends the database does not know': 310,
   'The restore check file could not be read: ${error}': 311,
+  'Withdrawals, which the database never records': 316,
+  'The key indexes were moved forward (listed below). The only wallet sends the database does not know are withdrawals, which it never records. Swaps stay paused: run Resume Swaps when you want new swaps.': 317,
   'Test mode was not entered: whether a mainnet swap is still open could not be read (${reason}).': 312,
   'Test mode was not entered: ${count} mainnet swaps are still open (${ids}). In test mode nobody would claim or refund them. Pause Swaps, wait until Swaps Overview shows none open, then try again.': 313,
   'Test swaps that are still open are not watched after this, until you enter test mode again.': 314,

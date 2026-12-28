@@ -142,4 +142,7 @@ export const testLndMacaroonFile = 'lnd.macaroon' // in testDataSubpath
 // Finding B (second reviewer): how far the backend moves every key index forward after
 // a restore (its default, set here so the docs and the config agree)
 export const restoreKeyIndexMargin = 10_000
+// The text a withdrawal is sent with, which the node's wallet keeps. Check
+// Restored Backup knows a withdrawal by it: do not change it
+export const withdrawLabel = 'withdraw'
 export const restoreFileName = 'backup-restore.json' // the backend's, in its data directory

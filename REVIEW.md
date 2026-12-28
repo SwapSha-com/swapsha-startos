@@ -153,6 +153,10 @@ He also found that a check of the provider's coins while a node was still catchi
 
 The retry of a refused claim and `CLAIM_LOST` are his patches. Added to them: the case where the claim cannot be made at all, giving a claim up only once another spend is three blocks deep, and knowing an earlier version of SwapSha's own claim, or a rescue, from the user's refund.
 
+**December 28, 2026, he ran 3.13.0:53 on regtest.** C1, the retry and the start with a node behind work as described, and the earlier findings stay fixed. He found one mistake in what was added to his patches: a user whose refund pays something to the provider's wallet made the loss look like the provider's own claim, so the swap was booked as claimed and `CLAIM_LOST` was not said. No coins move by it. Fixed in 3.13.0:54: only the swap's own first claim, or a spend that needs SwapSha's key, counts as SwapSha's. Since then the version of a claim that is in the block is also the one on record.
+
+Two of his notes stay as they are. SwapSha does not start while a node is down: it must read both chains before it handles any coins. And a payment that arrives while a node is still catching up is refused and not kept waiting: the price would be old by then, and the page offers the refund at once.
+
 The fixes for B, E and F are his patches, read line by line before they were built and installed; those for A, C and D follow his. Thank you.
 
 SwapSha is still meant to be used only against a provider you trust to run this code unchanged.
@@ -165,7 +169,7 @@ SwapSha is still meant to be used only against a provider you trust to run this 
 
 ## What has not
 
-- A second reading of the changes in 3.13.0:52 and 3.13.0:53: they have only been through the automatic tests.
+- A second reading of the change in 3.13.0:54: it has only been through the automatic tests.
 - A review of everything: none so far covered the Rust tests or behaviour under load.
 - The steps after restoring an older backup, on a real server.
 - The Lightning swap types, which stay off.

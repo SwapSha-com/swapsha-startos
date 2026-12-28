@@ -316,6 +316,8 @@ export default {
     313: 'No se entró en el modo de prueba: quedan ${count} swaps de mainnet abiertos (${ids}). En el modo de prueba nadie los cobraría ni los reembolsaría. Pausa los swaps, espera a que el Resumen de swaps no muestre ninguno abierto e inténtalo de nuevo.',
     314: 'Después de esto, los swaps de prueba que sigan abiertos no se vigilan hasta que vuelvas a entrar en el modo de prueba.',
     315: 'Los swaps nuevos esperan: el precio de xbt.live se movió un ${percent}% de una vez, de ${from} a ${to}. Siguen solos cuando se haya mantenido ${hold} segundos (${seconds} hasta ahora). Los swaps ya creados continúan.',
+    316: 'Retiradas, que la base de datos nunca registra',
+    317: 'Los índices de claves se adelantaron (listados abajo). Los únicos envíos del monedero que la base de datos no conoce son retiradas, que nunca registra. Los swaps siguen en pausa: ejecuta Reanudar swaps cuando quieras swaps nuevos.',
   },
   de_DE: {
     0: 'Starte SwapSha!',
@@ -632,6 +634,8 @@ export default {
     313: 'Der Testmodus wurde nicht gestartet: ${count} Mainnet-Swaps sind noch offen (${ids}). Im Testmodus würde sie niemand einlösen oder erstatten. Pausiere die Swaps, warte, bis die Swap-Übersicht keinen offenen mehr zeigt, und versuche es dann noch einmal.',
     314: 'Noch offene Test-Swaps werden danach nicht mehr überwacht, bis du den Testmodus wieder startest.',
     315: 'Neue Swaps warten: Der Preis von xbt.live hat sich in einem Schritt um ${percent}% bewegt, von ${from} auf ${to}. Sie laufen von selbst weiter, sobald er ${hold} Sekunden gehalten hat (bisher ${seconds}). Bereits erstellte Swaps laufen weiter.',
+    316: 'Auszahlungen, die die Datenbank nie aufzeichnet',
+    317: 'Die Schlüsselindizes wurden vorgerückt (unten aufgelistet). Die einzigen Wallet-Sendungen, die die Datenbank nicht kennt, sind Auszahlungen, die sie nie aufzeichnet. Swaps bleiben pausiert: Führen Sie Swaps fortsetzen aus, wenn Sie neue Swaps wollen.',
   },
   pl_PL: {
     0: 'Uruchamianie SwapSha!',
@@ -948,6 +952,8 @@ export default {
     313: 'Nie włączono trybu testowego: otwartych swapów w mainnecie: ${count} (${ids}). W trybie testowym nikt by ich nie odebrał ani nie zwrócił. Wstrzymaj swapy, poczekaj, aż przegląd swapów nie pokaże żadnego otwartego, i spróbuj ponownie.',
     314: 'Testowe swapy, które są jeszcze otwarte, nie będą potem pilnowane, dopóki znów nie włączysz trybu testowego.',
     315: 'Nowe swapy czekają: cena z xbt.live zmieniła się jednorazowo o ${percent}%, z ${from} na ${to}. Ruszą same, gdy utrzyma się przez ${hold} s (dotąd ${seconds} s). Swapy już utworzone trwają dalej.',
+    316: 'Wypłaty, których baza danych nigdy nie zapisuje',
+    317: 'Indeksy kluczy przesunięto do przodu (wypisane poniżej). Jedyne wysyłki z portfela nieznane bazie danych to wypłaty, których nigdy nie zapisuje. Swapy pozostają wstrzymane: uruchom Wznów swapy, gdy chcesz nowych swapów.',
   },
   fr_FR: {
     0: 'Démarrage de SwapSha !',
@@ -1264,5 +1270,7 @@ export default {
     313: "Le mode test n'a pas été activé : ${count} swaps du mainnet sont encore ouverts (${ids}). En mode test, personne ne les encaisserait ni ne les rembourserait. Mettez les swaps en pause, attendez que l'aperçu des swaps n'en montre plus aucun d'ouvert, puis réessayez.",
     314: "Après cela, les swaps de test encore ouverts ne sont plus surveillés jusqu'à ce que vous repassiez en mode test.",
     315: "Les nouveaux swaps attendent : le prix de xbt.live a bougé de ${percent} % d'un coup, de ${from} à ${to}. Ils reprennent d'eux-mêmes une fois qu'il a tenu ${hold} secondes (${seconds} jusqu'ici). Les swaps déjà créés continuent.",
+    316: "Retraits, que la base de données n'enregistre jamais",
+    317: "Les index des clés ont avancé (listés ci-dessous). Les seuls envois du portefeuille inconnus de la base de données sont des retraits, qu'elle n'enregistre jamais. Les swaps restent en pause : lancez Reprendre les swaps quand vous voulez de nouveaux swaps.",
   },
 } satisfies Record<string, LangDict>

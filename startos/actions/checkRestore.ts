@@ -3,7 +3,7 @@ import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { restorePending, sats } from '../operator'
 import { sdk } from '../sdk'
-import { restoreFileName, testDataSubpath } from '../utils'
+import { restoreFileName, testDataSubpath, withdrawLabel } from '../utils'
 
 // Finding B (second reviewer): what to do after a restore from a backup that may be
 // older than the latest swap (backups.ts restoreMark pauses swaps and marks
@@ -16,6 +16,9 @@ import { restoreFileName, testDataSubpath } from '../utils'
 //      swaps do not reuse the key indexes of swaps the backup does not know;
 //   2. lists the node wallet sends the database does not know: lockups of
 //      swaps made after the backup. It does not start while it cannot list.
+//      Withdrawals are among them, old ones too: the database never records
+//      those. The wallet keeps the text they were sent with (withdraw.ts), so
+//      they are shown apart and not called lost lockups.
 //
 // This action reads that file and shows it. Showing it is the "seen": it then
 // sets restore.checkedAt, which is what lets Resume Swaps run. Swaps stay
@@ -42,6 +45,11 @@ const restoreState = z.looseObject({
   finished: z.string().optional(),
   unknownSends: z.record(z.string(), z.array(unknownSend)).optional(),
 })
+
+const sendLine = (s: z.infer<typeof unknownSend>) =>
+  `${s.txid}:${s.vout ?? '?'}  ${sats(s.amount)} sats` +
+  (s.confirmations !== undefined ? `  ${s.confirmations} conf` : '') +
+  (s.label ? `  ${s.label}` : '')
 
 // The backend's data directory is the main volume, or its testnet4 folder in
 // test mode, where it keeps its own file
@@ -104,9 +112,18 @@ export const checkRestoredBackup = sdk.Action.withoutInput(
       )
     }
 
-    const unknown = Object.entries(state.unknownSends ?? {}).filter(
-      ([, sends]) => sends.length > 0,
-    )
+    const listed = (withdrawals: boolean) =>
+      Object.entries(state.unknownSends ?? {})
+        .map(
+          ([symbol, sends]) =>
+            [
+              symbol,
+              sends.filter((s) => (s.label === withdrawLabel) === withdrawals),
+            ] as const,
+        )
+        .filter(([, sends]) => sends.length > 0)
+    const unknown = listed(false)
+    const withdrawals = listed(true)
 
     await storeJson.merge(effects, {
       restore: { ...store.restore, checkedAt: Date.now() },
@@ -132,9 +149,13 @@ export const checkRestoredBackup = sdk.Action.withoutInput(
         ? i18n(
             'The key indexes were moved forward (listed below), so new swaps will not reuse those keys. The wallets show sends the database does not know, also listed below: lockups of swaps made after the backup, which SwapSha will not refund or claim by itself. Find out what each one is before you resume. Swaps stay paused until you run Resume Swaps.',
           )
-        : i18n(
-            'The key indexes were moved forward (listed below) and the wallets show no send the database does not know. Swaps stay paused: run Resume Swaps when you want new swaps.',
-          ),
+        : withdrawals.length
+          ? i18n(
+              'The key indexes were moved forward (listed below). The only wallet sends the database does not know are withdrawals, which it never records. Swaps stay paused: run Resume Swaps when you want new swaps.',
+            )
+          : i18n(
+              'The key indexes were moved forward (listed below) and the wallets show no send the database does not know. Swaps stay paused: run Resume Swaps when you want new swaps.',
+            ),
       result: {
         type: 'group',
         value: [
@@ -147,16 +168,13 @@ export const checkRestoredBackup = sdk.Action.withoutInput(
           ...unknown.map(([symbol, sends]) =>
             entry(
               `${i18n('Wallet sends the database does not know')}: ${walletName(symbol)}`,
-              sends
-                .map(
-                  (s) =>
-                    `${s.txid}:${s.vout ?? '?'}  ${sats(s.amount)} sats` +
-                    (s.confirmations !== undefined
-                      ? `  ${s.confirmations} conf`
-                      : '') +
-                    (s.label ? `  ${s.label}` : ''),
-                )
-                .join('\n'),
+              sends.map(sendLine).join('\n'),
+            ),
+          ),
+          ...withdrawals.map(([symbol, sends]) =>
+            entry(
+              `${i18n('Withdrawals, which the database never records')}: ${walletName(symbol)}`,
+              sends.map(sendLine).join('\n'),
             ),
           ),
         ],

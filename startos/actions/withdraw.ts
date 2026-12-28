@@ -2,7 +2,13 @@ import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sats } from '../operator'
 import { sdk } from '../sdk'
-import { boltzrCli, dataDir, grpcCertificates, testDataSubpath } from '../utils'
+import {
+  boltzrCli,
+  dataDir,
+  grpcCertificates,
+  testDataSubpath,
+  withdrawLabel,
+} from '../utils'
 
 const { InputSpec, Value } = sdk
 
@@ -113,7 +119,7 @@ export const withdraw = sdk.Action.withInput(
               input.wallet,
               input.address,
               String(input.amount),
-              'withdraw',
+              withdrawLabel,
             ],
             { timeout: withdrawTimeoutMs },
           )
