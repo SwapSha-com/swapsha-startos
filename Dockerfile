@@ -6,11 +6,19 @@
 #   arrives as SWAPSHA_COMMIT, which parseGitCommit.js (backend) and
 #   boltzr's get_version (sidecar, patch 0050) read; the two must match;
 # - only the backend's two Rust binaries are built;
-# - the Postgres client matches the Postgres 17 server the package runs.
+# - the Postgres client matches the Postgres 17 server the package runs;
+# - the base images and the Rust toolchain are pinned by digest (third review,
+#   K4), so a build cannot pick up another image under the same name.
+#   UPDATING.md says how to move them. What apt installs is not pinned: it is
+#   signed by Debian and PostgreSQL, and brings their security fixes.
 
-ARG NODE_VERSION=24-bookworm-slim
+ARG NODE_IMAGE=node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+# Rust 1.100.1
+ARG RUST_IMAGE=rust:slim-bookworm@sha256:47145dcd375f5f2a29b245a79009b5a341c6001cf42e9bff5f5e5ab9f4abf16a
 
-FROM node:${NODE_VERSION} AS builder
+FROM ${RUST_IMAGE} AS rust
+
+FROM ${NODE_IMAGE} AS builder
 
 RUN apt-get update && apt-get -y upgrade && apt-get -y install \
     ca-certificates \
@@ -36,8 +44,11 @@ RUN wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg -
     apt-get update && \
     apt-get -y install libpq-dev
 
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-ENV PATH="/root/.cargo/bin:${PATH}"
+# The compiler from the official Rust image, in the places it expects
+COPY --from=rust /usr/local/rustup /usr/local/rustup
+COPY --from=rust /usr/local/cargo /usr/local/cargo
+ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo
+ENV PATH="/usr/local/cargo/bin:${PATH}"
 
 WORKDIR /boltz-backend
 COPY swapsha-backend/ .
@@ -53,13 +64,14 @@ COPY vendor/ /tmp/vendor/
 RUN npm cache add /tmp/vendor/boltz-core-5.0.0-swapsha.2.tgz
 
 RUN npm ci
-RUN cargo build --release -p boltzr -p boltzr-cli
+# --locked: only the versions in Cargo.lock, or no build
+RUN cargo build --locked --release -p boltzr -p boltzr-cli
 RUN npm run compile:typescript
 
 # The final image needs no dev dependencies
 RUN rm -rf node_modules && npm ci --omit dev
 
-FROM node:${NODE_VERSION} AS final
+FROM ${NODE_IMAGE} AS final
 
 RUN apt-get update && apt-get -y upgrade && \
     apt-get -y install gnupg2 wget lsb-release zstd && \

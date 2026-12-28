@@ -14,7 +14,11 @@ Upstream is [SwapSha-com/swapsha-backend](https://github.com/SwapSha-com/swapsha
 
 ## Node
 
-`NODE_VERSION` in `Dockerfile` follows `swapsha-backend/docker/build.py`.
+The Node version in `Dockerfile` (`NODE_IMAGE`) follows `swapsha-backend/docker/build.py`.
+
+## The pinned images
+
+The base images are pinned by digest (third review, K4): Node and Rust in `Dockerfile`, PostgreSQL and nginx in `startos/manifest/index.ts`. They do not get security fixes by themselves, so look for newer ones before a release. `docker buildx imagetools inspect node:24-bookworm-slim` prints the digest a name points to now (the first `Digest:` line); put it behind the `@`. Read the release notes of a new Rust, PostgreSQL or nginx version first, and build and test after each change.
 
 ## The vendored swapsha-core release
 

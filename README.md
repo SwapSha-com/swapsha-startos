@@ -32,8 +32,8 @@ SwapSha is an open-source, non-custodial swap between Bitcoin (BTC) and coins on
 | Image      | Source                                                                                                                                                      | Architectures |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | `swapsha`  | Built from `./Dockerfile` out of the `swapsha-backend` submodule: Node 24, the backend (`boltzd`) and its Rust sidecar (`boltzr`), Postgres 17 client tools | x86_64        |
-| `postgres` | Official `postgres:17-bookworm`                                                                                                                             | x86_64        |
-| `nginx`    | Official `nginx:1.30.6-trixie` (stable), the API interface's reverse proxy                                                                                  | x86_64        |
+| `postgres` | Official `postgres:17-bookworm`, pinned by digest                                                                                                           | x86_64        |
+| `nginx`    | Official `nginx:1.30.6-trixie` (stable), pinned by digest, the API interface's reverse proxy                                                                | x86_64        |
 
 The backend's commit reaches the image build as `SWAPSHA_COMMIT`, which the `Makefile` reads from the submodule; no git runs inside the build. The build also needs the backend's own `hold` submodule, for `hold/protos`: after cloning, run `git submodule update --init` and then `git -C swapsha-backend submodule update --init hold`.
 

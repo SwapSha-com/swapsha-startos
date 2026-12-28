@@ -25,13 +25,20 @@ export const manifest = setupManifest({
       },
       arch: ['x86_64'],
     },
+    // Pinned by digest, like the images in the Dockerfile (third review, K4)
     postgres: {
-      source: { dockerTag: 'postgres:17-bookworm' },
+      source: {
+        dockerTag:
+          'postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8',
+      },
       arch: ['x86_64'],
     },
     // The API interface's reverse proxy (A3b), nginx stable
     nginx: {
-      source: { dockerTag: 'nginx:1.30.6-trixie' },
+      source: {
+        dockerTag:
+          'nginx:1.30.6-trixie@sha256:42c68eab6f7e22611786a9fe1d1c019e275c50185bd54b8f75dc2b9184322703',
+      },
       arch: ['x86_64'],
     },
   },
